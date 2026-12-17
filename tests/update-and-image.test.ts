@@ -61,7 +61,7 @@ test('update checksum files must name exactly the installer', () => {
   assert.throws(() => parseChecksum('not a hash', name), /invalid/);
 });
 
-test('formulas become standalone SVG and white-background PNG images', async () => {
+test('formulas become standalone SVG and greyscale white-background PNG images', async () => {
   const svg = await formulaSvg(String.raw`x=\frac{-b\pm\sqrt{b^{2}-4ac}}{2a}`);
   assert.match(svg, /^<\?xml/);
   assert.match(svg, /<svg[^>]+width="[\d.]+px"[^>]+height="[\d.]+px"/);
@@ -69,12 +69,14 @@ test('formulas become standalone SVG and white-background PNG images', async () 
   const png = await formulaPng(String.raw`x=\frac{-b\pm\sqrt{b^{2}-4ac}}{2a}`, 2);
   const meta = await sharp(png).metadata();
   assert.equal(meta.format, 'png');
+  assert.equal(meta.space, 'b-w');
+  assert.equal(meta.channels, 1);
   assert.ok(meta.width! > 300 && meta.height! > 80, `${meta.width}x${meta.height}`);
   const corner = await sharp(png)
     .extract({ left: 0, top: 0, width: 1, height: 1 })
     .raw()
     .toBuffer();
-  assert.deepEqual([...corner].slice(0, 3), [255, 255, 255]);
+  assert.deepEqual([...corner], [255]);
   // Cloud results with several $$ blocks become one image; bad LaTeX is reported.
   assert.match(await formulaSvg('$a$\n\n$b$'), /<svg/);
   await assert.rejects(

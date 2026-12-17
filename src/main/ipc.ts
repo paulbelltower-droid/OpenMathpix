@@ -1,4 +1,4 @@
-import { app, ipcMain, clipboard, BrowserWindow, dialog, Menu, nativeImage, shell } from 'electron';
+import { app, ipcMain, clipboard, BrowserWindow, dialog, Menu, shell } from 'electron';
 import { writeFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { formulaImageFormatForPath, formulaRasterImage, formulaSvg } from './formula-image';
@@ -36,6 +36,7 @@ import { normalizeLatexFunctions } from '../shared/latex-functions';
 import { registerPopup, showPopup } from './popup';
 import { createOperationTracker } from './operations';
 import { createFormulaImageMenuTemplate } from './native-menus';
+import { copyFormulaImageToClipboard } from './clipboard-image';
 
 const MAX_CLIPBOARD_TEXT = 5 * 1024 * 1024;
 
@@ -308,10 +309,10 @@ export function registerIpcHandlers(
   ipcMain.handle(IPC.UPDATE_INSTALL, () => installUpdate());
   // Formula images: lossless PNG on the clipboard; PNG, JPEG, TIFF or SVG as a file.
   ipcMain.handle(IPC.FORMULA_COPY_IMAGE, async (_event, latex: unknown) => {
-    const png = await formulaRasterImage(typeof latex === 'string' ? latex : '', 'png', {
-      dpi: getSettings().imageDpi,
-    });
-    clipboard.writeImage(nativeImage.createFromBuffer(png));
+    await copyFormulaImageToClipboard(
+      typeof latex === 'string' ? latex : '',
+      getSettings().imageDpi,
+    );
   });
   ipcMain.handle(IPC.FORMULA_SAVE_IMAGE, async (_event, latex: unknown) => {
     const source = typeof latex === 'string' ? latex : '';

@@ -126,18 +126,13 @@ export function formulaImageFormatForPath(filePath: string): FormulaImageFormat 
   }
 }
 
-/** A PNG/JPEG/TIFF on white, rendered for the chosen print density. */
+/** A greyscale PNG/JPEG/TIFF on white, rendered for the chosen print density. */
 export async function formulaRasterImage(
   latex: string,
   format: FormulaRasterFormat,
   options: FormulaRasterOptions = {},
 ): Promise<Buffer> {
-  const dpi = clampInteger(
-    options.dpi ?? IMAGE_DPI_DEFAULT,
-    IMAGE_DPI_MIN,
-    IMAGE_DPI_MAX,
-    IMAGE_DPI_DEFAULT,
-  );
+  const dpi = resolvedDpi(options.dpi);
   const quality = clampInteger(
     options.jpegQuality ?? JPEG_QUALITY_DEFAULT,
     JPEG_QUALITY_MIN,
@@ -147,13 +142,73 @@ export async function formulaRasterImage(
   const tiffLzw = options.tiffLzw ?? true;
   const image = sharp(Buffer.from(await formulaSvg(latex)), { density: dpi })
     .flatten({ background: '#ffffff' })
-    .withMetadata({ density: dpi });
+    .toColourspace('b-w')
+    .withDensity(dpi);
   if (format === 'png') return image.png().toBuffer();
   if (format === 'jpeg') return image.jpeg({ quality }).toBuffer();
   return image.tiff({ compression: tiffLzw ? 'lzw' : 'none' }).toBuffer();
 }
 
-/** A PNG on white (readable in dark chat themes too), rendered at `scale`× pixel density. */
+function resolvedDpi(value: number | undefined): number {
+  return clampInteger(value ?? IMAGE_DPI_DEFAULT, IMAGE_DPI_MIN, IMAGE_DPI_MAX, IMAGE_DPI_DEFAULT);
+}
+
+export interface FormulaClipboardImage {
+  /** Greyscale PNG with the chosen DPI; used as the PNG clipboard format. */
+  png: Buffer;
+  /** 8-bit greyscale DIB with the chosen DPI; used as CF_DIB for Windows apps. */
+  dib: Buffer;
+}
+
+/**
+ * A greyscale formula image for the clipboard. Windows applications read CF_DIB, so the DIB
+ * carries the physical density explicitly. Both representations share the same pixels and DPI.
+ */
+export async function formulaClipboardImage(
+  latex: string,
+  options: FormulaRasterOptions = {},
+): Promise<FormulaClipboardImage> {
+  const dpi = resolvedDpi(options.dpi);
+  const png = await formulaRasterImage(latex, 'png', { ...options, dpi });
+  const { data, info } = await sharp(png)
+    .toColourspace('b-w')
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  if (info.channels !== 1) throw new Error(RENDER_ERROR);
+  return { png, dib: greyscaleDib(data, info.width, info.height, dpi) };
+}
+
+function greyscaleDib(pixels: Buffer, width: number, height: number, dpi: number): Buffer {
+  const stride = (width + 3) & ~3;
+  const header = Buffer.alloc(40);
+  header.writeUInt32LE(40, 0);
+  header.writeInt32LE(width, 4);
+  header.writeInt32LE(height, 8);
+  header.writeUInt16LE(1, 12);
+  header.writeUInt16LE(8, 14);
+  header.writeUInt32LE(0, 16);
+  header.writeUInt32LE(stride * height, 20);
+  const pixelsPerMeter = Math.round(dpi / 0.0254);
+  header.writeInt32LE(pixelsPerMeter, 24);
+  header.writeInt32LE(pixelsPerMeter, 28);
+  header.writeUInt32LE(256, 32);
+  header.writeUInt32LE(256, 36);
+  const palette = Buffer.alloc(256 * 4);
+  for (let value = 0; value < 256; value++) {
+    palette[value * 4] = value;
+    palette[value * 4 + 1] = value;
+    palette[value * 4 + 2] = value;
+  }
+  const body = Buffer.alloc(stride * height);
+  for (let y = 0; y < height; y++) {
+    const source = y * width;
+    const target = (height - 1 - y) * stride;
+    pixels.copy(body, target, source, source + width);
+  }
+  return Buffer.concat([header, palette, body]);
+}
+
+/** A greyscale PNG on white (readable in dark chat themes too), rendered at `scale`× pixel density. */
 export async function formulaPng(latex: string, scale = 2): Promise<Buffer> {
   return formulaRasterImage(latex, 'png', { dpi: 96 * scale });
 }
