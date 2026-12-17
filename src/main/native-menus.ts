@@ -1,5 +1,6 @@
 import type { MenuItemConstructorOptions } from 'electron';
 import type { Language } from '../shared/types';
+import { translate } from '../shared/i18n';
 
 const nativeText = {
   en: {
@@ -314,5 +315,22 @@ export function createTextContextMenuTemplate(
       : []),
     { type: 'separator' },
     { label: text.selectAll, role: 'selectAll', enabled: flags.canSelectAll },
+  ];
+}
+
+/** Right-click menu for a rendered formula in the result window. */
+export function createFormulaImageMenuTemplate(
+  language: Language,
+  onAction: (action: 'copy' | 'save') => void,
+): MenuItemConstructorOptions[] {
+  return [
+    {
+      label: translate(language, 'Copy Image'),
+      click: () => onAction('copy'),
+    },
+    {
+      label: translate(language, 'Save Image...'),
+      click: () => onAction('save'),
+    },
   ];
 }

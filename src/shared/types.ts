@@ -39,6 +39,8 @@ export const IPC = {
   MODEL_CANCEL_DOWNLOAD: 'model:cancel-download',
   FORMULA_COPY_IMAGE: 'formula:copy-image',
   FORMULA_SAVE_IMAGE: 'formula:save-image',
+  FORMULA_SHOW_IMAGE_MENU: 'formula:show-image-menu',
+  FORMULA_IMAGE_MENU_ACTION: 'formula:image-menu-action',
   COPY_RESULT_REQUEST: 'app:copy-result-request',
   UPDATE_STATUS: 'update:status',
   UPDATE_GET_STATUS: 'update:status:get',

@@ -109,6 +109,16 @@ const api = {
   /** Resolves to the saved file, or null when the save dialog was cancelled. */
   saveFormulaImage: (latex: string): Promise<string | null> =>
     ipcRenderer.invoke(IPC.FORMULA_SAVE_IMAGE, latex),
+  showFormulaImageMenu: (latex: string): void =>
+    ipcRenderer.send(IPC.FORMULA_SHOW_IMAGE_MENU, latex),
+  onFormulaImageMenuAction: (cb: (action: 'copy' | 'save', latex: string) => void) => {
+    const handler = (_: Electron.IpcRendererEvent, action: 'copy' | 'save', latex: string) =>
+      cb(action, latex);
+    ipcRenderer.on(IPC.FORMULA_IMAGE_MENU_ACTION, handler);
+    return () => {
+      ipcRenderer.removeListener(IPC.FORMULA_IMAGE_MENU_ACTION, handler);
+    };
+  },
   getUpdateStatus: (): Promise<UpdateStatus> => ipcRenderer.invoke(IPC.UPDATE_GET_STATUS),
   /** Downloads the update, or opens its release page where the app cannot install it. */
   downloadUpdate: (): Promise<void> => ipcRenderer.invoke(IPC.UPDATE_DOWNLOAD),

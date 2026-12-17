@@ -1,4 +1,4 @@
-import { app, ipcMain, clipboard, BrowserWindow, dialog, nativeImage, shell } from 'electron';
+import { app, ipcMain, clipboard, BrowserWindow, dialog, Menu, nativeImage, shell } from 'electron';
 import { writeFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { formulaImageFormatForPath, formulaRasterImage, formulaSvg } from './formula-image';
@@ -35,6 +35,7 @@ import { formulaMarkdown } from '../shared/latex-copy';
 import { normalizeLatexFunctions } from '../shared/latex-functions';
 import { registerPopup, showPopup } from './popup';
 import { createOperationTracker } from './operations';
+import { createFormulaImageMenuTemplate } from './native-menus';
 
 const MAX_CLIPBOARD_TEXT = 5 * 1024 * 1024;
 
@@ -351,6 +352,17 @@ export function registerIpcHandlers(
       );
     }
     return path;
+  });
+  ipcMain.on(IPC.FORMULA_SHOW_IMAGE_MENU, (event, latex: unknown) => {
+    const source = typeof latex === 'string' ? latex : '';
+    const window = BrowserWindow.fromWebContents(event.sender);
+    if (!window) return;
+    const template = createFormulaImageMenuTemplate(getSettings().language, (action) => {
+      if (!event.sender.isDestroyed()) {
+        event.sender.send(IPC.FORMULA_IMAGE_MENU_ACTION, action, source);
+      }
+    });
+    Menu.buildFromTemplate(template).popup({ window });
   });
   // Not a model operation itself: it interrupts the download that holds the model lock.
   ipcMain.handle(IPC.MODEL_CANCEL_DOWNLOAD, (_event, engine: unknown) =>

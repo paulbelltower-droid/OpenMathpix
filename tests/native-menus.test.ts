@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import type { MenuItemConstructorOptions } from 'electron';
 import {
   createApplicationMenuTemplate,
+  createFormulaImageMenuTemplate,
   createTextContextMenuTemplate,
   createTrayMenuTemplate,
   type MenuActions,
@@ -107,6 +108,26 @@ test('language changes, Help actions, and tray controls have Chinese labels', ()
   );
   for (const item of tray) if (item.click) (item.click as () => void)();
   assert.deepEqual(calls.slice(1), ['open', 'snip', 'settings', 'quit']);
+});
+
+test('the formula image context menu is localized and invokes copy or save', () => {
+  const calls: string[] = [];
+  for (const [language, labels] of [
+    ['en', ['Copy Image', 'Save Image...']],
+    ['zh-CN', ['复制图片', '保存图片…']],
+    ['ru', ['Копировать изображение', 'Сохранить изображение...']],
+  ] as const) {
+    const menu = createFormulaImageMenuTemplate(language, (action) =>
+      calls.push(`${language}:${action}`),
+    );
+    assert.deepEqual(
+      menu.map((item) => item.label),
+      labels,
+    );
+    (menu[0].click as () => void)();
+    (menu[1].click as () => void)();
+  }
+  assert.deepEqual(calls, ['en:copy', 'en:save', 'zh-CN:copy', 'zh-CN:save', 'ru:copy', 'ru:save']);
 });
 
 test('Russian menus are translated and the language radio reflects the selection', () => {

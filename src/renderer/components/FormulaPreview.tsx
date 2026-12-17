@@ -39,7 +39,14 @@ export default function FormulaPreview({ latex }: { latex: string }) {
       {formulas.map((formula, index) => (
         <div key={index} className="overflow-x-auto">
           {formula.html !== null ? (
-            <div className="text-center" dangerouslySetInnerHTML={{ __html: formula.html }} />
+            <div
+              className="text-center select-none"
+              onContextMenu={(event) => {
+                event.preventDefault();
+                window.api.showFormulaImageMenu(formula.source);
+              }}
+              dangerouslySetInnerHTML={{ __html: formula.html }}
+            />
           ) : (
             <p className="text-red-500 text-xs font-mono break-words">
               {t('Parse error: {message}', { message: message(formula.error ?? '') })}

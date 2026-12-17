@@ -15,6 +15,7 @@ import { DropIcon } from './components/Icons';
 import { historySaver } from './store';
 import { copyResult } from './copy';
 import { acceleratorKeys, isMacPlatform } from './hotkey';
+import { cleanSettingsError } from './settings-autosave';
 
 export default function App() {
   const { language, message, t } = useI18n();
@@ -79,6 +80,27 @@ export default function App() {
         void copyResult(ocrResult, format);
       }),
     [showToast],
+  );
+
+  // A right-click menu on a rendered formula can copy or save that formula as an image.
+  useEffect(
+    () =>
+      window.api.onFormulaImageMenuAction((action, latex) => {
+        void (async () => {
+          try {
+            if (action === 'copy') {
+              await window.api.copyFormulaImage(latex);
+              showToast(t('Copied as an image!'));
+            } else {
+              const file = await window.api.saveFormulaImage(latex);
+              if (file) showToast(t('Image saved: {file}', { file }), 5000);
+            }
+          } catch (error) {
+            showToast(message(cleanSettingsError(error)), 5000);
+          }
+        })();
+      }),
+    [showToast, t, message],
   );
 
   useEffect(
