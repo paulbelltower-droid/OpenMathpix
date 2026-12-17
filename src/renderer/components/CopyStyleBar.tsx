@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import type { LatexCopyStyle } from '../../shared/types';
 import { LATEX_COPY_LABELS, LATEX_COPY_STYLES } from '../../shared/latex-copy';
-import { copyResult } from '../copy';
+import { clipboardText, copyResult, copyToClipboard } from '../copy';
 import { useAppStore } from '../store';
 import { useI18n } from '../hooks/useI18n';
 import type { TranslationKey } from '../../shared/i18n';
@@ -16,12 +16,34 @@ export const COPY_STYLE_DESCRIPTIONS: Record<LatexCopyStyle, TranslationKey> = {
   mathml: 'MathML, pastes as an editable equation in Microsoft Word',
 };
 
-/** One-click copying of the LaTeX result in every supported wrapper, or as an image. */
+/** One-click copying of the LaTeX result in every supported wrapper, for InDesign, or as an image. */
 export default function CopyStyleBar({ latex }: { latex: string }) {
   const { t, message } = useI18n();
   const preferred = useAppStore((state) => state.settings?.latexCopyStyle ?? 'plain');
   const showToast = useAppStore((state) => state.showToast);
   const [busy, setBusy] = useState(false);
+
+  const copyForInDesign = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      // InDesign pastes MathML only through Object > Insert MathML..., not a normal paste.
+      const text = clipboardText({ latex, markdown: '', text: '' }, 'latex', 'mathml');
+      if (!text) {
+        showToast(t('There is no result to copy yet.'));
+        return;
+      }
+      await copyToClipboard(
+        text,
+        t('Copied as MathML. In InDesign: Object > Insert MathML... → paste → >> → Place.'),
+        9000,
+      );
+    } catch {
+      showToast(t('Could not convert the formula to MathML. Check the LaTeX source.'), 6000);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const imageAction = async (action: 'copy' | 'save') => {
     if (busy) return;
@@ -58,6 +80,22 @@ export default function CopyStyleBar({ latex }: { latex: string }) {
             </span>
           </button>
         ))}
+      </div>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <button
+          type="button"
+          disabled={busy}
+          title={t(
+            'Copy MathML for InDesign. In InDesign, choose Object > Insert MathML..., paste, click >> (Preview Expression), then Place.',
+          )}
+          onClick={() => void copyForInDesign()}
+          className="chip disabled:opacity-50"
+        >
+          {t('Copy for InDesign')}
+        </button>
+        <span className="text-[11px] text-gray-400">
+          {t('In InDesign: Object > Insert MathML... → paste → >> → Place.')}
+        </span>
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="text-xs text-gray-500 mr-1">{t('Image')}</span>

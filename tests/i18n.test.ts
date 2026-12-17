@@ -138,3 +138,16 @@ test('the option to snip without dimming has English and Chinese copy', () => {
     '截图时不调暗屏幕必须为开启或关闭。',
   );
 });
+
+test('the Copy for InDesign action explains the Insert MathML workflow in both languages', () => {
+  assert.equal(translate('en', 'Copy for InDesign'), 'Copy for InDesign');
+  assert.equal(translate('zh-CN', 'Copy for InDesign'), '为 InDesign 复制');
+  assert.match(
+    translate('en', 'In InDesign: Object > Insert MathML... → paste → >> → Place.'),
+    /Object > Insert MathML/,
+  );
+  assert.match(
+    translate('zh-CN', 'In InDesign: Object > Insert MathML... → paste → >> → Place.'),
+    /对象 > 插入 MathML/,
+  );
+});

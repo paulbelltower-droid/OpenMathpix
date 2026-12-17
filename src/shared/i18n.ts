@@ -480,6 +480,15 @@ const chinese = {
     'MathML，粘贴到 Microsoft Word 中会成为可编辑公式',
   'Copied to clipboard': '已复制到剪贴板',
   'Copied as MathML': '已复制为 MathML',
+  'Copy for InDesign': '为 InDesign 复制',
+  'In InDesign: Object > Insert MathML... → paste → >> → Place.':
+    '在 InDesign 中：对象 > 插入 MathML... → 粘贴 → >> → 置入。',
+  'Copy MathML for InDesign. In InDesign, choose Object > Insert MathML..., paste, click >> (Preview Expression), then Place.':
+    '为 InDesign 复制 MathML。在 InDesign 中选择“对象 > 插入 MathML...”，粘贴，点击 >>（预览表达式），再点击“置入”。',
+  'Copied as MathML. In InDesign: Object > Insert MathML... → paste → >> → Place.':
+    '已复制为 MathML。在 InDesign 中：对象 > 插入 MathML... → 粘贴 → >> → 置入。',
+  'Could not convert the formula to MathML. Check the LaTeX source.':
+    '无法将公式转换为 MathML。请检查 LaTeX 源。',
   'Click to open OpenMathpix': '点击打开 OpenMathpix',
   'OpenMathpix is still running': 'OpenMathpix 仍在运行',
   'Use the snip shortcut any time. To exit, right-click the tray icon and choose Exit.':

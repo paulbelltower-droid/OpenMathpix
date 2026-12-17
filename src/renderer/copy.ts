@@ -13,11 +13,15 @@ export function clipboardText(
 }
 
 /** Copy through the main process, which also works while the window is in the background. */
-export async function copyToClipboard(text: string, toast = 'Copied!'): Promise<boolean> {
+export async function copyToClipboard(
+  text: string,
+  toast = 'Copied!',
+  toastMs?: number,
+): Promise<boolean> {
   const { showToast } = useAppStore.getState();
   try {
     await window.api.copyText(text);
-    showToast(toast);
+    showToast(toast, toastMs);
     return true;
   } catch {
     showToast('Could not copy. Please try again.');
