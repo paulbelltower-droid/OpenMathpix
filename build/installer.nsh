@@ -202,7 +202,7 @@ Var appLanguage
       ${NSD_SetText} $languageDescription "Установщик и OpenMathpix будут использовать выбранный ниже язык. Язык приложения можно изменить позже в его настройках."
       SendMessage $HWNDPARENT ${WM_SETTEXT} 0 "STR:Установка OpenMathpix"
       GetDlgItem $0 $HWNDPARENT 1
-      SendMessage $0 ${WM_SETTEXT} 0 "STR:Далее(&N) >"
+      SendMessage $0 ${WM_SETTEXT} 0 "STR:Далее >"
       GetDlgItem $0 $HWNDPARENT 2
       SendMessage $0 ${WM_SETTEXT} 0 "STR:Отмена"
     ${Else}
