@@ -16,6 +16,12 @@ import HotkeyInput from '../components/HotkeyInput';
 import { COPY_STYLE_DESCRIPTIONS } from '../components/CopyStyleBar';
 import { useI18n } from '../hooks/useI18n';
 import { LATEX_COPY_LABELS, LATEX_COPY_STYLES } from '../../shared/latex-copy';
+import {
+  IMAGE_DPI_MAX,
+  IMAGE_DPI_MIN,
+  JPEG_QUALITY_MAX,
+  JPEG_QUALITY_MIN,
+} from '../../shared/image-settings';
 import type { TranslationKey } from '../../shared/i18n';
 import { engineIsActive } from '../engine-status';
 
@@ -205,7 +211,12 @@ export default function Settings() {
     recognition: !!errors.recognition || !!errors.modelSource,
     snipping:
       !!errors.snipHotkey || !!errors.afterSnip || !!errors.transparentSnip || hotkeyBlocked,
-    output: !!errors.defaultOutputFormat || !!errors.latexCopyStyle || !!errors.cleanLatex,
+    output:
+      !!errors.defaultOutputFormat ||
+      !!errors.latexCopyStyle ||
+      !!errors.cleanLatex ||
+      !!errors.jpegQuality ||
+      !!errors.imageDpi,
     general:
       !!errors.theme ||
       !!errors.historyLimit ||
@@ -588,6 +599,49 @@ export default function Settings() {
               </span>
             </label>
             <FieldError message={errors.cleanLatex} />
+            <fieldset className="mt-4">
+              <legend className="text-sm font-medium">{t('Formula images')}</legend>
+              <label className="block mb-3">
+                <span className="text-sm font-medium">{t('JPEG quality')}</span>
+                <input
+                  type="number"
+                  aria-label={t('JPEG quality')}
+                  min={JPEG_QUALITY_MIN}
+                  max={JPEG_QUALITY_MAX}
+                  step={1}
+                  value={Number.isNaN(local.jpegQuality) ? '' : local.jpegQuality}
+                  onChange={(event) =>
+                    settingsSession.edit('jpegQuality', event.target.valueAsNumber)
+                  }
+                  onBlur={() => settingsSession.flush('jpegQuality')}
+                  className={`${inputClass} !w-24`}
+                />
+                <span className="block text-xs text-gray-500">
+                  {t('Used when saving as JPEG. 1–100; default 95.')}
+                </span>
+                <FieldError message={errors.jpegQuality} />
+              </label>
+              <label className="block mb-3">
+                <span className="text-sm font-medium">{t('Image resolution (DPI)')}</span>
+                <input
+                  type="number"
+                  aria-label={t('Image resolution (DPI)')}
+                  min={IMAGE_DPI_MIN}
+                  max={IMAGE_DPI_MAX}
+                  step={1}
+                  value={Number.isNaN(local.imageDpi) ? '' : local.imageDpi}
+                  onChange={(event) => settingsSession.edit('imageDpi', event.target.valueAsNumber)}
+                  onBlur={() => settingsSession.flush('imageDpi')}
+                  className={`${inputClass} !w-24`}
+                />
+                <span className="block text-xs text-gray-500">
+                  {t(
+                    'Used for copied and saved PNG, JPEG and TIFF images. 72–600; default 300. SVG stays vector.',
+                  )}
+                </span>
+                <FieldError message={errors.imageDpi} />
+              </label>
+            </fieldset>
           </section>
         )}
 

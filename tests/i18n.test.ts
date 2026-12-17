@@ -162,6 +162,9 @@ test('the interface is translated into Russian', () => {
   assert.equal(translate('ru', 'Snip'), 'Снимок');
   assert.equal(translate('ru', 'New Snip'), 'Новый снимок');
   assert.equal(translate('ru', 'Import Existing Model...'), 'Импортировать существующую модель...');
+  assert.equal(translate('ru', 'JPEG quality'), 'Качество JPEG');
+  assert.equal(translate('ru', 'JPEG image'), 'Изображение JPEG');
+  assert.equal(translate('ru', 'TIFF image'), 'Изображение TIFF');
   assert.equal(
     translate('ru', 'Model folder: {path}', { path: 'C:\\Models\\x' }),
     'Папка модели: C:\\Models\\x',

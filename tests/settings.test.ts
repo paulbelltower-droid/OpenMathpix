@@ -18,6 +18,25 @@ test('Russian is an accepted interface language', () => {
   assert.deepEqual(validateSettingsUpdates({ language: 'ru' }), { language: 'ru' });
 });
 
+test('image export settings are integers in their supported ranges', () => {
+  assert.deepEqual(validateSettingsUpdates({ jpegQuality: 95, imageDpi: 300 }), {
+    jpegQuality: 95,
+    imageDpi: 300,
+  });
+  for (const updates of [
+    { jpegQuality: 0 },
+    { jpegQuality: 101 },
+    { jpegQuality: 95.5 },
+    { jpegQuality: '95' },
+    { imageDpi: 71 },
+    { imageDpi: 601 },
+    { imageDpi: 300.5 },
+    { imageDpi: '300' },
+  ]) {
+    assert.throws(() => validateSettingsUpdates(updates));
+  }
+});
+
 test('invalid settings cannot cross the IPC boundary', () => {
   for (const updates of [
     null,

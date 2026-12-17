@@ -26,6 +26,8 @@ const defaults: AppSettings = {
   afterSnip: 'window',
   transparentSnip: false,
   latexCopyStyle: 'plain',
+  jpegQuality: 95,
+  imageDpi: 300,
   cleanLatex: true,
   launchAtLogin: true,
   autoCheckUpdates: true,
@@ -452,6 +454,18 @@ test('language applies independently without reinitializing the recognition engi
   assert.deepEqual(service.events, ['persist', 'changed']);
   await assert.rejects(service.update({ language: 'unknown' }), /Unsupported language/);
   assert.equal(service.read().language, 'zh-CN');
+});
+
+test('formula image quality and DPI save without restarting recognition', async () => {
+  const service = setup();
+  await service.update({ jpegQuality: 90, imageDpi: 600 });
+  assert.equal(service.read().jpegQuality, 90);
+  assert.equal(service.read().imageDpi, 600);
+  assert.deepEqual(service.events, ['persist', 'changed']);
+  await assert.rejects(service.update({ jpegQuality: 0 }), /JPEG quality/);
+  await assert.rejects(service.update({ imageDpi: 601 }), /Image resolution/);
+  assert.equal(service.read().jpegQuality, 90);
+  assert.equal(service.read().imageDpi, 600);
 });
 
 test('clearing the model resets its path without initializing a missing model', async () => {

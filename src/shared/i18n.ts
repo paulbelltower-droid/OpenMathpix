@@ -588,6 +588,20 @@ const chinese = {
   'Return to App': '返回应用',
   'Exit Anyway': '仍然退出',
   'Saving changes and finishing operations…': '正在保存并完成操作…',
+  'Formula images': '公式图片',
+  'JPEG quality': 'JPEG 质量',
+  'Used when saving as JPEG. 1–100; default 95.': '保存为 JPEG 时使用。范围 1–100，默认 95。',
+  'Image resolution (DPI)': '图像分辨率 (DPI)',
+  'Used for copied and saved PNG, JPEG and TIFF images. 72–600; default 300. SVG stays vector.':
+    '用于复制和保存 PNG、JPEG、TIFF 图片。范围 72–600，默认 300。SVG 保持矢量格式。',
+  'JPEG quality must be a whole number between 1 and 100.': 'JPEG 质量必须是 1 到 100 之间的整数。',
+  'Image resolution must be a whole number between 72 and 600 DPI.':
+    '图像分辨率必须是 72 到 600 DPI 之间的整数。',
+  'Save as PNG, JPEG, TIFF or SVG. JPEG quality and image resolution are set in Settings.':
+    '可保存为 PNG、JPEG、TIFF 或 SVG。JPEG 质量和图像分辨率可在设置中调整。',
+  'JPEG image': 'JPEG 图片',
+  'TIFF image': 'TIFF 图片',
+  'Unsupported image format.': '不支持的图片格式。',
 } as const;
 
 export type TranslationKey = keyof typeof chinese;

@@ -1,7 +1,7 @@
 import { app, ipcMain, clipboard, BrowserWindow, dialog, nativeImage, shell } from 'electron';
 import { writeFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
-import { formulaPng, formulaSvg } from './formula-image';
+import { formulaImageFormatForPath, formulaRasterImage, formulaSvg } from './formula-image';
 import {
   cancelUpdate,
   dismissUpdate,
@@ -292,27 +292,51 @@ export function registerIpcHandlers(
   ipcMain.handle(IPC.UPDATE_CANCEL, () => cancelUpdate());
   ipcMain.handle(IPC.UPDATE_DISMISS, () => dismissUpdate());
   ipcMain.handle(IPC.UPDATE_INSTALL, () => installUpdate());
-  // Formula images for slides and chat apps: PNG on the clipboard, PNG or SVG as a file.
+  // Formula images: lossless PNG on the clipboard; PNG, JPEG, TIFF or SVG as a file.
   ipcMain.handle(IPC.FORMULA_COPY_IMAGE, async (_event, latex: unknown) => {
-    const png = await formulaPng(typeof latex === 'string' ? latex : '');
+    const png = await formulaRasterImage(typeof latex === 'string' ? latex : '', 'png', {
+      dpi: getSettings().imageDpi,
+    });
     clipboard.writeImage(nativeImage.createFromBuffer(png));
   });
   ipcMain.handle(IPC.FORMULA_SAVE_IMAGE, async (_event, latex: unknown) => {
     const source = typeof latex === 'string' ? latex : '';
     const svg = await formulaSvg(source); // Report bad LaTeX before asking for a file name.
-    const language = getSettings().language;
+    const settings = getSettings();
+    const language = settings.language;
     const { canceled, filePath } = await dialog.showSaveDialog(mainWindow, {
       title: translate(language, 'Save Formula Image'),
       defaultPath: join(app.getPath('pictures'), 'formula.png'),
       filters: [
         { name: translate(language, 'PNG image'), extensions: ['png'] },
+        { name: translate(language, 'JPEG image'), extensions: ['jpg', 'jpeg'] },
+        { name: translate(language, 'TIFF image'), extensions: ['tif', 'tiff'] },
         { name: translate(language, 'SVG vector image'), extensions: ['svg'] },
       ],
     });
     if (canceled || !filePath) return null;
-    const vector = extname(filePath).toLowerCase() === '.svg';
-    await writeFile(filePath, vector ? svg : await formulaPng(source, 4));
-    return filePath;
+    let path = filePath;
+    let format = formulaImageFormatForPath(path);
+    if (!format) {
+      if (!extname(path)) {
+        path = `${path}.png`;
+        format = 'png';
+      } else {
+        throw new Error(translate(language, 'Unsupported image format.'));
+      }
+    }
+    if (format === 'svg') {
+      await writeFile(path, svg);
+    } else {
+      await writeFile(
+        path,
+        await formulaRasterImage(source, format, {
+          dpi: settings.imageDpi,
+          jpegQuality: settings.jpegQuality,
+        }),
+      );
+    }
+    return path;
   });
   // Not a model operation itself: it interrupts the download that holds the model lock.
   ipcMain.handle(IPC.MODEL_CANCEL_DOWNLOAD, (_event, engine: unknown) =>

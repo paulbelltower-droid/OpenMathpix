@@ -1,5 +1,14 @@
 import sharp from 'sharp';
+import { extname } from 'node:path';
 import { latexFormulas } from '../shared/latex-copy';
+import {
+  IMAGE_DPI_DEFAULT,
+  IMAGE_DPI_MAX,
+  IMAGE_DPI_MIN,
+  JPEG_QUALITY_DEFAULT,
+  JPEG_QUALITY_MAX,
+  JPEG_QUALITY_MIN,
+} from '../shared/image-settings';
 
 /** Pixels per em in the image: a little larger than body text, sharp at 2× for slides. */
 const EM_PX = 20;
@@ -8,6 +17,16 @@ const MARGIN = 200;
 export const MAX_IMAGE_LATEX = 20_000;
 export const RENDER_ERROR =
   'This LaTeX cannot be turned into an image. Check the source for errors.';
+
+export type FormulaImageFormat = 'png' | 'jpeg' | 'tiff' | 'svg';
+export type FormulaRasterFormat = Exclude<FormulaImageFormat, 'svg'>;
+
+export interface FormulaRasterOptions {
+  /** Target print density, 72-600 DPI. */
+  dpi?: number;
+  /** JPEG quality, 1-100. */
+  jpegQuality?: number;
+}
 
 let convert: Promise<(latex: string) => string> | undefined;
 
@@ -82,10 +101,56 @@ export async function formulaSvg(latex: string): Promise<string> {
     .replace(/currentColor/g, '#000000')}\n`;
 }
 
+function clampInteger(value: number, min: number, max: number, fallback: number): number {
+  if (!Number.isFinite(value)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(value)));
+}
+
+/** The format implied by a save-dialog path, or undefined for an unsupported extension. */
+export function formulaImageFormatForPath(filePath: string): FormulaImageFormat | undefined {
+  switch (extname(filePath).toLowerCase()) {
+    case '.png':
+      return 'png';
+    case '.jpg':
+    case '.jpeg':
+      return 'jpeg';
+    case '.tif':
+    case '.tiff':
+      return 'tiff';
+    case '.svg':
+      return 'svg';
+    default:
+      return undefined;
+  }
+}
+
+/** A PNG/JPEG/TIFF on white, rendered for the chosen print density. */
+export async function formulaRasterImage(
+  latex: string,
+  format: FormulaRasterFormat,
+  options: FormulaRasterOptions = {},
+): Promise<Buffer> {
+  const dpi = clampInteger(
+    options.dpi ?? IMAGE_DPI_DEFAULT,
+    IMAGE_DPI_MIN,
+    IMAGE_DPI_MAX,
+    IMAGE_DPI_DEFAULT,
+  );
+  const quality = clampInteger(
+    options.jpegQuality ?? JPEG_QUALITY_DEFAULT,
+    JPEG_QUALITY_MIN,
+    JPEG_QUALITY_MAX,
+    JPEG_QUALITY_DEFAULT,
+  );
+  const image = sharp(Buffer.from(await formulaSvg(latex)), { density: dpi })
+    .flatten({ background: '#ffffff' })
+    .withMetadata({ density: dpi });
+  if (format === 'png') return image.png().toBuffer();
+  if (format === 'jpeg') return image.jpeg({ quality }).toBuffer();
+  return image.tiff({ compression: 'lzw' }).toBuffer();
+}
+
 /** A PNG on white (readable in dark chat themes too), rendered at `scale`× pixel density. */
 export async function formulaPng(latex: string, scale = 2): Promise<Buffer> {
-  return sharp(Buffer.from(await formulaSvg(latex)), { density: 96 * scale })
-    .flatten({ background: '#ffffff' })
-    .png()
-    .toBuffer();
+  return formulaRasterImage(latex, 'png', { dpi: 96 * scale });
 }

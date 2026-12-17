@@ -612,6 +612,22 @@ const russian = {
   'Return to App': 'Вернуться в приложение',
   'Exit Anyway': 'Всё равно выйти',
   'Saving changes and finishing operations…': 'Сохранение изменений и завершение операций…',
+  'Formula images': 'Изображения формул',
+  'JPEG quality': 'Качество JPEG',
+  'Used when saving as JPEG. 1–100; default 95.':
+    'Используется при сохранении в JPEG. Диапазон 1–100, по умолчанию 95.',
+  'Image resolution (DPI)': 'Разрешение изображения (DPI)',
+  'Used for copied and saved PNG, JPEG and TIFF images. 72–600; default 300. SVG stays vector.':
+    'Используется для копирования и сохранения изображений PNG, JPEG и TIFF. Диапазон 72–600, по умолчанию 300. SVG остаётся векторным.',
+  'JPEG quality must be a whole number between 1 and 100.':
+    'Качество JPEG должно быть целым числом от 1 до 100.',
+  'Image resolution must be a whole number between 72 and 600 DPI.':
+    'Разрешение изображения должно быть целым числом от 72 до 600 DPI.',
+  'Save as PNG, JPEG, TIFF or SVG. JPEG quality and image resolution are set in Settings.':
+    'Сохранить как PNG, JPEG, TIFF или SVG. Качество JPEG и разрешение изображения задаются в настройках.',
+  'JPEG image': 'Изображение JPEG',
+  'TIFF image': 'Изображение TIFF',
+  'Unsupported image format.': 'Неподдерживаемый формат изображения.',
 } as const satisfies Record<TranslationKey, string>;
 
 export default russian;

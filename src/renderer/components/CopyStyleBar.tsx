@@ -51,7 +51,7 @@ export default function CopyStyleBar({ latex }: { latex: string }) {
     try {
       if (action === 'copy') {
         await window.api.copyFormulaImage(latex);
-        showToast('Copied as an image!');
+        showToast(t('Copied as an image!'));
       } else {
         const file = await window.api.saveFormulaImage(latex);
         if (file) showToast(t('Image saved: {file}', { file }), 5000);
@@ -111,7 +111,9 @@ export default function CopyStyleBar({ latex }: { latex: string }) {
         <button
           type="button"
           disabled={busy}
-          title={t('Save as PNG, or as SVG for sharp scaling in slides and documents')}
+          title={t(
+            'Save as PNG, JPEG, TIFF or SVG. JPEG quality and image resolution are set in Settings.',
+          )}
           onClick={() => void imageAction('save')}
           className="chip disabled:opacity-50"
         >

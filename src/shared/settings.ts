@@ -1,5 +1,6 @@
 import type { AppSettings } from './types';
 import { LATEX_COPY_STYLES } from './latex-copy';
+import { isValidImageDpi, isValidJpegQuality } from './image-settings';
 
 /** Validate at the IPC boundary as well as in the settings form. */
 export function validateSettingsUpdates(input: unknown): Partial<AppSettings> {
@@ -105,6 +106,18 @@ export function validateSettingsUpdates(input: unknown): Partial<AppSettings> {
       case 'cleanLatex':
         if (typeof value !== 'boolean') throw new Error('LaTeX cleanup must be on or off.');
         updates.cleanLatex = value;
+        break;
+      case 'jpegQuality':
+        if (!isValidJpegQuality(value)) {
+          throw new Error('JPEG quality must be a whole number between 1 and 100.');
+        }
+        updates.jpegQuality = value;
+        break;
+      case 'imageDpi':
+        if (!isValidImageDpi(value)) {
+          throw new Error('Image resolution must be a whole number between 72 and 600 DPI.');
+        }
+        updates.imageDpi = value;
         break;
       case 'launchAtLogin':
         if (typeof value !== 'boolean') throw new Error('Start at sign-in must be on or off.');

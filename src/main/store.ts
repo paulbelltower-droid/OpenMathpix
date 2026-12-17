@@ -2,6 +2,7 @@ import Store from 'electron-store';
 import { safeStorage } from 'electron';
 import type { AppSettings } from '../shared/types';
 import { validateSettingsUpdates } from '../shared/settings';
+import { JPEG_QUALITY_DEFAULT, IMAGE_DPI_DEFAULT } from '../shared/image-settings';
 import { cloudConfigurationFingerprint, type CloudEngine } from './engine-configuration';
 import { installerLanguageUpdate, type InstallerLanguage } from './installer-language';
 import { languageForLocales } from './linux-desktop';
@@ -28,6 +29,8 @@ const defaults = {
   afterSnip: 'window' as const,
   transparentSnip: false,
   latexCopyStyle: 'plain' as const,
+  jpegQuality: JPEG_QUALITY_DEFAULT,
+  imageDpi: IMAGE_DPI_DEFAULT,
   cleanLatex: true,
   modelSource: 'huggingface' as const,
   launchAtLogin: true,
@@ -156,6 +159,8 @@ export function getSettings(): AppSettings {
     afterSnip: store.get('afterSnip', 'window'),
     transparentSnip: store.get('transparentSnip', false) === true,
     latexCopyStyle: store.get('latexCopyStyle', 'plain'),
+    jpegQuality: store.get('jpegQuality', JPEG_QUALITY_DEFAULT),
+    imageDpi: store.get('imageDpi', IMAGE_DPI_DEFAULT),
     cleanLatex: store.get('cleanLatex', true),
     modelSource: store.get('modelSource', 'huggingface'),
     launchAtLogin: store.get('launchAtLogin', true),

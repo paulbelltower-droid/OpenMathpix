@@ -26,6 +26,8 @@ const initial: AppSettings = {
   afterSnip: 'window',
   transparentSnip: false,
   latexCopyStyle: 'plain',
+  jpegQuality: 95,
+  imageDpi: 300,
   cleanLatex: true,
   launchAtLogin: true,
   autoCheckUpdates: true,

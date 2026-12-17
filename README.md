@@ -29,7 +29,8 @@
 - **Paste-ready output.** Copy as LaTeX, `$…$`, `$$…$$`, `\[…\]`, an `equation` environment, or
   MathML for an editable Microsoft Word equation. For Adobe InDesign 2025+, use **Copy for InDesign**,
   then in InDesign choose **Object → Insert MathML…**, paste the code, click **`>>`**, and click **Place**.
-  Need a picture instead? **Copy Image** or **Save Image…** as PNG or SVG.
+  Need a picture instead? **Copy Image** or **Save Image…** as PNG, JPEG, TIFF, or SVG. JPEG
+  quality and DPI are set in Settings.
 - **Easy to correct.** Fix a symbol in the source and the preview updates as you type. Recent
   results are kept in a searchable history.
 - **Stays out of your way.** Lives in the system tray and starts with Windows. Optionally copies in

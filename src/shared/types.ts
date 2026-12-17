@@ -176,6 +176,10 @@ export interface AppSettings {
    */
   transparentSnip: boolean;
   latexCopyStyle: LatexCopyStyle;
+  /** JPEG quality for saved formula images, 1-100. */
+  jpegQuality: number;
+  /** Target density for copied and saved raster formula images, 72-600 DPI. */
+  imageDpi: number;
   /** Tidy tokenized MFR output (spacing, redundant braces) without changing the formula. */
   cleanLatex: boolean;
   modelSource: ModelSource;

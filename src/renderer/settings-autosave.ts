@@ -24,6 +24,8 @@ export type SettingsGroup =
   | 'transparentSnip'
   | 'latexCopyStyle'
   | 'cleanLatex'
+  | 'jpegQuality'
+  | 'imageDpi'
   | 'modelSource'
   | 'launchAtLogin'
   | 'autoCheckUpdates';
