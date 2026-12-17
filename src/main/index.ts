@@ -555,17 +555,16 @@ app.on('before-quit', (event) => {
       const saved = results.every(Boolean);
       if (!saved) {
         showMainWindow();
-        const chinese = getSettings().language === 'zh-CN';
+        const language = getSettings().language;
         const { response } = await dialog.showMessageBox(window, {
           type: 'warning',
           title: 'OpenMathpix',
-          message: chinese
-            ? '仍有未保存的更改或未完成的操作。'
-            : 'Some changes or operations are still pending.',
-          detail: chinese
-            ? '返回应用以完成识别或修复保存错误。强制退出可能丢失尚未保存的内容。'
-            : 'Return to finish recognition or resolve save errors. Exiting now may lose unsaved changes.',
-          buttons: chinese ? ['返回应用', '仍然退出'] : ['Return to App', 'Exit Anyway'],
+          message: translate(language, 'Some changes or operations are still pending.'),
+          detail: translate(
+            language,
+            'Return to finish recognition or resolve save errors. Exiting now may lose unsaved changes.',
+          ),
+          buttons: [translate(language, 'Return to App'), translate(language, 'Exit Anyway')],
           defaultId: 0,
           cancelId: 0,
           noLink: true,

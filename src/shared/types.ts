@@ -118,7 +118,7 @@ export interface ModelTestResult {
   /** Time spent loading the model for this request (about zero once it is loaded). */
   loadMs?: number;
 }
-export type Language = 'en' | 'zh-CN';
+export type Language = 'en' | 'zh-CN' | 'ru';
 /** What happens after a snip: bring the window forward, or copy and notify in the background. */
 export type AfterSnipAction = 'window' | 'notify';
 /** How LaTeX is wrapped when copied. */

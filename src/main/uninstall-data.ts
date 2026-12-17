@@ -16,7 +16,11 @@ if (process.env.ELECTRON_RUN_AS_NODE !== '1' || !profile || !validArguments) {
       ? assertModelsOutsideInstallDirectory(profile, process.argv[4])
       : cleanupAppData(profile)
   ).catch((error) => {
-    console.error(error instanceof Error ? error.message : 'Could not remove application data.');
+    console.error(
+      error instanceof Error
+        ? error.message
+        : 'Could not remove application data. / Не удалось удалить данные приложения.',
+    );
     process.exitCode = 1;
   });
 }

@@ -1,4 +1,4 @@
-﻿import type { MenuItemConstructorOptions } from 'electron';
+import type { MenuItemConstructorOptions } from 'electron';
 import type { Language } from '../shared/types';
 
 const nativeText = {
@@ -69,6 +69,40 @@ const nativeText = {
     zoomOut: '缩小',
     languageFailed: '无法切换语言。',
     languageFailedDetail: '已保留之前的语言设置，请重试。',
+  },
+  ru: {
+    file: 'Файл',
+    edit: 'Правка',
+    view: 'Вид',
+    help: 'Справка',
+    language: 'Язык',
+    about: 'О OpenMathpix',
+    checkUpdates: 'Проверить обновления…',
+    guide: 'Руководство пользователя',
+    reportIssue: 'Сообщить о проблеме…',
+    services: 'Службы',
+    hide: 'Скрыть OpenMathpix',
+    hideOthers: 'Скрыть остальные',
+    unhide: 'Показать все',
+    quit: 'Выход',
+    snip: 'Новый снимок',
+    open: 'Показать главное окно',
+    settings: 'Настройки…',
+    result: 'Результат',
+    history: 'История',
+    pasteImage: 'Распознать изображение из буфера',
+    copyResult: 'Копировать результат',
+    undo: 'Отменить',
+    redo: 'Повторить',
+    cut: 'Вырезать',
+    copy: 'Копировать',
+    paste: 'Вставить',
+    selectAll: 'Выделить всё',
+    resetZoom: 'Фактический размер',
+    zoomIn: 'Увеличить',
+    zoomOut: 'Уменьшить',
+    languageFailed: 'Не удалось изменить язык.',
+    languageFailedDetail: 'Предыдущий язык остаётся активным. Повторите попытку.',
   },
 };
 
@@ -210,6 +244,13 @@ export function createApplicationMenuTemplate(
               type: 'radio',
               checked: language === 'zh-CN',
               click: () => actions.changeLanguage('zh-CN'),
+            },
+            {
+              id: 'language-ru',
+              label: 'Русский',
+              type: 'radio',
+              checked: language === 'ru',
+              click: () => actions.changeLanguage('ru'),
             },
           ],
         },

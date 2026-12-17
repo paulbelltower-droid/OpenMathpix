@@ -12,6 +12,7 @@ import {
 test('Help opens the README in the interface language and a prefilled issue report', () => {
   assert.equal(userGuideUrl('en'), `${PROJECT_URL}#readme`);
   assert.equal(userGuideUrl('zh-CN'), `${PROJECT_URL}/blob/master/README.zh-CN.md`);
+  assert.equal(userGuideUrl('ru'), `${PROJECT_URL}/blob/master/README.ru.md`);
   const url = new URL(issueUrl({ version: '2026.11.11', os: 'Windows 10.0.26200', arch: 'x64' }));
   assert.equal(`${url.origin}${url.pathname}`, `${PROJECT_URL}/issues/new`);
   const body = url.searchParams.get('body')!;

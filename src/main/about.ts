@@ -26,7 +26,12 @@ export function showAboutWindow(parent: BrowserWindow, language: Language, iconP
     show: false,
     // Matches the page, so a dark-mode dialog never flashes white while it loads.
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#111827' : '#ffffff',
-    title: language === 'zh-CN' ? '关于 OpenMathpix' : 'About OpenMathpix',
+    title:
+      language === 'zh-CN'
+        ? '关于 OpenMathpix'
+        : language === 'ru'
+          ? 'О OpenMathpix'
+          : 'About OpenMathpix',
     icon: iconPath,
     webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true },
   });

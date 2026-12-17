@@ -7,8 +7,9 @@ import {
   createTrayMenuTemplate,
   type MenuActions,
 } from '../src/main/native-menus';
+import type { Language } from '../src/shared/types';
 
-function setup(language: 'en' | 'zh-CN' = 'en') {
+function setup(language: Language = 'en') {
   const calls: string[] = [];
   const actions: MenuActions = {
     changeLanguage: (value) => calls.push(value),
@@ -106,6 +107,24 @@ test('language changes, Help actions, and tray controls have Chinese labels', ()
   );
   for (const item of tray) if (item.click) (item.click as () => void)();
   assert.deepEqual(calls.slice(1), ['open', 'snip', 'settings', 'quit']);
+});
+
+test('Russian menus are translated and the language radio reflects the selection', () => {
+  const { menu, calls, actions } = setup('ru');
+  assert.deepEqual(
+    menu.map((item) => item.label),
+    ['Файл', 'Правка', 'Вид', 'Справка'],
+  );
+  const items = flatten(menu);
+  const choices = items.filter((item) => item.type === 'radio');
+  assert.equal(choices.find((item) => item.checked)?.id, 'language-ru');
+  (choices.find((item) => item.id === 'language-zh-CN')!.click as () => void)();
+  assert.deepEqual(calls, ['zh-CN']);
+  const tray = createTrayMenuTemplate('ru', actions);
+  assert.deepEqual(
+    tray.filter((item) => item.type !== 'separator').map((item) => item.label),
+    ['Показать главное окно', 'Новый снимок', 'Настройки…', 'Выход'],
+  );
 });
 
 const editFlags = {

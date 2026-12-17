@@ -8,6 +8,7 @@ import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import type { ReadableStream } from 'node:stream/web';
 import { IPC, type Language, type UpdateStatus } from '../shared/types';
+import { translate } from '../shared/i18n';
 import {
   LATEST_RELEASE_API,
   RELEASES_URL,
@@ -229,19 +230,19 @@ export function dismissUpdate(): void {
 /** Help > Check for Updates. Repeated clicks share one bounded request and one result dialog. */
 export async function checkForUpdates(parent: BrowserWindow, language: Language): Promise<void> {
   if (checking || parent.isDestroyed()) return;
-  const zh = language === 'zh-CN';
   if (status.state === 'downloading') return; // The banner already shows the download.
   if (status.state === 'ready') {
     const { response } = await dialog.showMessageBox(parent, {
       type: 'info',
-      title: zh ? '安装更新' : 'Install Update',
-      message: zh
-        ? `OpenMathpix ${status.version} 已下载`
-        : `OpenMathpix ${status.version} is ready to install`,
-      detail: zh
-        ? 'OpenMathpix 将退出并完成安装，然后自动重新打开。设置、历史记录和模型都会保留。'
-        : 'OpenMathpix will close, install the update and open again. Your settings, history and models are kept.',
-      buttons: [zh ? '重启并安装' : 'Restart and Install', zh ? '稍后' : 'Later'],
+      title: translate(language, 'Install Update'),
+      message: translate(language, 'OpenMathpix {version} is ready to install', {
+        version: status.version,
+      }),
+      detail: translate(
+        language,
+        'OpenMathpix will close, install the update and open again. Your settings, history and models are kept.',
+      ),
+      buttons: [translate(language, 'Restart and Install'), translate(language, 'Later')],
       defaultId: 0,
       cancelId: 1,
       noLink: true,
@@ -258,34 +259,35 @@ export async function checkForUpdates(parent: BrowserWindow, language: Language)
     const sizeMb = latest.installer ? Math.round(latest.installer.size / 1_000_000) : 0;
     const { response: choice } = await dialog.showMessageBox(parent, {
       type: 'info',
-      title: zh ? '检查更新' : 'Check for Updates',
+      title: translate(language, 'Check for Updates'),
       message: latest.available
-        ? zh
-          ? `OpenMathpix ${latest.version} 已发布`
-          : `OpenMathpix ${latest.version} is available`
-        : zh
-          ? '当前已是最新版本'
-          : 'OpenMathpix is up to date',
+        ? translate(language, 'OpenMathpix {version} is available', { version: latest.version })
+        : translate(language, 'OpenMathpix is up to date'),
       detail: installable
-        ? zh
-          ? `当前版本：${current}。可以在应用内下载更新（约 ${sizeMb} MB），下载完成后重启即可安装；设置、历史记录和模型都会保留。`
-          : `Current version: ${current}. Download the update here (about ${sizeMb} MB), then restart to install it. Your settings, history and models are kept.`
+        ? translate(
+            language,
+            'Current version: {current}. Download the update here (about {size} MB), then restart to install it. Your settings, history and models are kept.',
+            { current, size: sizeMb },
+          )
         : latest.available
-          ? zh
-            ? `当前版本：${current}。打开发布页面下载安装包，安装即可更新；设置和历史记录会保留。`
-            : `Current version: ${current}. Open the release page to download and install the update. Your settings and history are preserved.`
-          : zh
-            ? `当前版本：${current}\n最新公开版本：${latest.version}`
-            : `Current version: ${current}\nLatest public release: ${latest.version}`,
+          ? translate(
+              language,
+              'Current version: {current}. Open the release page to download and install the update. Your settings and history are preserved.',
+              { current },
+            )
+          : translate(language, 'Current version: {current}\nLatest public release: {latest}', {
+              current,
+              latest: latest.version,
+            }),
       buttons: installable
         ? [
-            zh ? '下载更新' : 'Download Update',
-            zh ? '查看更新说明' : 'Release Notes',
-            zh ? '稍后' : 'Later',
+            translate(language, 'Download Update'),
+            translate(language, 'Release Notes'),
+            translate(language, 'Later'),
           ]
         : latest.available
-          ? [zh ? '打开下载页面' : 'Open Download Page', zh ? '稍后' : 'Later']
-          : [zh ? '确定' : 'OK'],
+          ? [translate(language, 'Open Download Page'), translate(language, 'Later')]
+          : [translate(language, 'OK')],
       defaultId: 0,
       cancelId: installable ? 2 : latest.available ? 1 : 0,
       noLink: true,
@@ -299,12 +301,13 @@ export async function checkForUpdates(parent: BrowserWindow, language: Language)
     if (parent.isDestroyed()) return;
     const { response } = await dialog.showMessageBox(parent, {
       type: 'warning',
-      title: zh ? '检查更新' : 'Check for Updates',
-      message: zh ? '暂时无法检查更新' : 'Could not check for updates',
-      detail: zh
-        ? '请检查网络连接后重试。GitHub 可能暂时不可用或请求过于频繁，也可以在浏览器中查看发布页面。'
-        : 'Check your connection and try again. GitHub may be unavailable or rate limiting requests. You can also view releases in your browser.',
-      buttons: [zh ? '查看发布页面' : 'View Releases', zh ? '关闭' : 'Close'],
+      title: translate(language, 'Check for Updates'),
+      message: translate(language, 'Could not check for updates'),
+      detail: translate(
+        language,
+        'Check your connection and try again. GitHub may be unavailable or rate limiting requests. You can also view releases in your browser.',
+      ),
+      buttons: [translate(language, 'View Releases'), translate(language, 'Close')],
       defaultId: 1,
       cancelId: 1,
       noLink: true,

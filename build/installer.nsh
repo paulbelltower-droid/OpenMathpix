@@ -26,7 +26,7 @@
 
 Var appLanguage
 
-; Sets $appLanguage to the language OpenMathpix already uses (2052 or 1033), read from the
+; Sets $appLanguage to the language OpenMathpix already uses (2052, 1033 or 1049), read from the
 ; signed-in user's settings, or to "" when it has never run. electron-store writes one
 ; `"key": value` per line. Leaves the current-user shell context: the caller restores it
 ; ($installMode is declared after this file is included). Setup and the uninstaller both
@@ -56,6 +56,8 @@ Var appLanguage
             StrCpy $1 $2 3
             ${If} $1 == 'en"'
               StrCpy $appLanguage 1033
+            ${ElseIf} $1 == 'ru"'
+              StrCpy $appLanguage 1049
             ${EndIf}
           ${EndIf}
           ${ExitDo}
@@ -92,7 +94,7 @@ Var appLanguage
         System::Call 'kernel32::WaitForSingleObject(pr2, i15000)i.r3'
         System::Call 'kernel32::CloseHandle(pr2)'
         ${If} $3 != 0
-          MessageBox MB_OK|MB_ICONSTOP "Please close the previous installer and try again. / 请关闭之前的安装程序后重试。"
+          MessageBox MB_OK|MB_ICONSTOP "Please close the previous installer and try again. / 请关闭之前的安装程序后重试。 / Закройте предыдущий установщик и повторите попытку."
           Abort
         ${EndIf}
       ${EndIf}
@@ -102,8 +104,8 @@ Var appLanguage
 !macroend
 
 ; The first page offers the language OpenMathpix already uses; on a first installation, the
-; Windows display language (including all Chinese locales). The language chosen there is
-; also the app's language: an interactive install hands it over in customInstall.
+; Windows display language (including all Chinese locales and Russian). The language chosen
+; there is also the app's language: an interactive install hands it over in customInstall.
 !macro customInit
   ${If} ${UAC_IsInnerInstance}
     ; Keep the user's selection when an all-users install elevates the wizard.
@@ -120,6 +122,8 @@ Var appLanguage
       IntOp $0 $0 & 0x3ff
       ${If} $0 == 4
         StrCpy $LANGUAGE 2052
+      ${ElseIf} $0 == 25
+        StrCpy $LANGUAGE 1049
       ${Else}
         StrCpy $LANGUAGE 1033
       ${EndIf}
@@ -128,6 +132,7 @@ Var appLanguage
     ${GetOptions} $0 "/OPENMATHPIX_LANGUAGE=" $1
     ${If} $1 == 1033
     ${OrIf} $1 == 2052
+    ${OrIf} $1 == 1049
       StrCpy $LANGUAGE $1
       StrCpy $resumeAfterLanguagePage 1
     ${EndIf}
@@ -163,7 +168,7 @@ Var appLanguage
         Exec '"$EXEPATH" /OPENMATHPIX_LANGUAGE=$LANGUAGE /OPENMATHPIX_PARENT=$1 $0 /D=$INSTDIR'
       ${EndIf}
       ${If} ${Errors}
-        MessageBox MB_OK|MB_ICONSTOP "Could not change the setup language. Please try again. / 无法切换安装语言，请重试。"
+        MessageBox MB_OK|MB_ICONSTOP "Could not change the setup language. Please try again. / 无法切换安装语言，请重试。 / Не удалось изменить язык установки. Повторите попытку."
         Abort
       ${EndIf}
       Quit
@@ -175,6 +180,8 @@ Var appLanguage
     ${NSD_GetText} $languageDropdown $0
     ${If} $0 == "简体中文"
       StrCpy $LANGUAGE 2052
+    ${ElseIf} $0 == "Русский"
+      StrCpy $LANGUAGE 1049
     ${Else}
       StrCpy $LANGUAGE 1033
     ${EndIf}
@@ -190,6 +197,14 @@ Var appLanguage
       SendMessage $0 ${WM_SETTEXT} 0 "STR:下一步(&N) >"
       GetDlgItem $0 $HWNDPARENT 2
       SendMessage $0 ${WM_SETTEXT} 0 "STR:取消"
+    ${ElseIf} $LANGUAGE == 1049
+      !insertmacro MUI_HEADER_TEXT "Добро пожаловать в установку OpenMathpix" "Выберите язык, затем нажмите «Далее», чтобы продолжить."
+      ${NSD_SetText} $languageDescription "Установщик и OpenMathpix будут использовать выбранный ниже язык. Язык приложения можно изменить позже в его настройках."
+      SendMessage $HWNDPARENT ${WM_SETTEXT} 0 "STR:Установка OpenMathpix"
+      GetDlgItem $0 $HWNDPARENT 1
+      SendMessage $0 ${WM_SETTEXT} 0 "STR:Далее(&N) >"
+      GetDlgItem $0 $HWNDPARENT 2
+      SendMessage $0 ${WM_SETTEXT} 0 "STR:Отмена"
     ${Else}
       !insertmacro MUI_HEADER_TEXT "Welcome to OpenMathpix Setup" "Choose your language, then click Next to continue."
       ${NSD_SetText} $languageDescription "Setup and OpenMathpix will both use the language selected below. You can change the app's language later in its Settings."
@@ -216,14 +231,17 @@ Var appLanguage
     ${EndIf}
     ${NSD_CreateLabel} 0 12u 100% 36u ""
     Pop $languageDescription
-    ${NSD_CreateLabel} 0 64u 100% 12u "Language / 语言"
+    ${NSD_CreateLabel} 0 64u 100% 12u "Language / 语言 / Язык"
     Pop $0
     ${NSD_CreateDropList} 0 82u 75% 80u ""
     Pop $languageDropdown
     ${NSD_CB_AddString} $languageDropdown "English"
     ${NSD_CB_AddString} $languageDropdown "简体中文"
+    ${NSD_CB_AddString} $languageDropdown "Русский"
     ${If} $LANGUAGE == 2052
       ${NSD_CB_SelectString} $languageDropdown "简体中文"
+    ${ElseIf} $LANGUAGE == 1049
+      ${NSD_CB_SelectString} $languageDropdown "Русский"
     ${Else}
       ${NSD_CB_SelectString} $languageDropdown "English"
     ${EndIf}
@@ -242,6 +260,8 @@ Var appLanguage
   ${IfNot} ${Silent}
     ${If} $LANGUAGE == 2052
       StrCpy $0 "zh-CN"
+    ${ElseIf} $LANGUAGE == 1049
+      StrCpy $0 "ru"
     ${Else}
       StrCpy $0 "en"
     ${EndIf}
@@ -280,6 +300,8 @@ Var appLanguage
     ${If} $0 == 0
       ${If} $LANGUAGE == 2052
         MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "OpenMathpix 仍在运行。请完成应用内的退出确认，或从托盘菜单选择 Exit，再重试。取消会停止安装或卸载，不会强制终止应用。" IDRETRY openmathpix_close_retry
+      ${ElseIf} $LANGUAGE == 1049
+        MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "OpenMathpix всё ещё запущен. Завершите работу приложения или выберите «Выход» в меню трея, затем повторите попытку. «Отмена» остановит установку без принудительного завершения приложения." IDRETRY openmathpix_close_retry
       ${Else}
         MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "OpenMathpix is still running. Complete its exit confirmation, or choose Exit from the tray menu, then retry. Cancel stops setup without forcing the application to close." IDRETRY openmathpix_close_retry
       ${EndIf}
@@ -308,12 +330,15 @@ Var appLanguage
       StrCpy $LANGUAGE $appLanguage
     ${ElseIf} $0 == 1033
     ${OrIf} $0 == 2052
+    ${OrIf} $0 == 1049
       StrCpy $LANGUAGE $0
     ${Else}
       System::Call 'kernel32::GetUserDefaultUILanguage()i.r0'
       IntOp $0 $0 & 0x3ff
       ${If} $0 == 4
         StrCpy $LANGUAGE 2052
+      ${ElseIf} $0 == 25
+        StrCpy $LANGUAGE 1049
       ${Else}
         StrCpy $LANGUAGE 1033
       ${EndIf}
@@ -336,7 +361,7 @@ Var appLanguage
     nsDialogs::Create 1018
     Pop $0
     ${If} $0 == error
-      MessageBox MB_OK|MB_ICONSTOP "Could not show the data removal options. / 无法显示数据保留选项。"
+      MessageBox MB_OK|MB_ICONSTOP "Could not show the data removal options. / 无法显示数据保留选项。 / Не удалось показать параметры удаления данных."
       Quit
     ${EndIf}
     ${If} $LANGUAGE == 2052
@@ -350,6 +375,18 @@ Var appLanguage
       ${NSD_CreateRadioButton} 0 62u 100% 12u "删除我的所有数据"
       Pop $uninstallDataChoice
       ${NSD_CreateLabel} 12u 75u 96% 60u "永久删除截图识别历史、已保存的 API Key、所有设置，以及 OpenMathpix 下载的全部模型（MFR-1.5、TexTeller、screen2tex，包括存放在自定义位置的模型）。通过“导入已有模型”使用的外部模型文件夹不会被删除。此操作无法撤销。"
+      Pop $0
+    ${ElseIf} $LANGUAGE == 1049
+      !insertmacro MUI_HEADER_TEXT "Удаление OpenMathpix" "Удалить также данные OpenMathpix?"
+      ${NSD_CreateLabel} 0 0 100% 12u "OpenMathpix будет удалён. Выберите, что сделать с вашими личными данными:"
+      Pop $0
+      ${NSD_CreateRadioButton} 0 18u 100% 12u "Сохранить мои данные"
+      Pop $uninstallDataKeep
+      ${NSD_CreateLabel} 12u 31u 96% 26u "Сохранить историю снимков, сохранённый API-ключ, настройки и загруженные модели, чтобы при следующей установке продолжить с того же места."
+      Pop $0
+      ${NSD_CreateRadioButton} 0 62u 100% 12u "Удалить все мои данные"
+      Pop $uninstallDataChoice
+      ${NSD_CreateLabel} 12u 75u 96% 60u "Безвозвратно удалить историю распознавания снимков, сохранённый API-ключ, все настройки и все модели, загруженные OpenMathpix (MFR-1.5, TexTeller и screen2tex, включая пользовательские места хранения). Папки моделей, добавленные через «Импортировать существующую модель», не затрагиваются. Это действие нельзя отменить."
       Pop $0
     ${Else}
       !insertmacro MUI_HEADER_TEXT "Uninstall OpenMathpix" "Do you also want to delete your OpenMathpix data?"
@@ -373,6 +410,8 @@ Var appLanguage
     GetDlgItem $0 $HWNDPARENT 1
     ${If} $LANGUAGE == 2052
       SendMessage $0 ${WM_SETTEXT} 0 "STR:卸载(&U)"
+    ${ElseIf} $LANGUAGE == 1049
+      SendMessage $0 ${WM_SETTEXT} 0 "STR:Удалить(&U)"
     ${Else}
       SendMessage $0 ${WM_SETTEXT} 0 "STR:&Uninstall"
     ${EndIf}
@@ -455,11 +494,15 @@ Var appLanguage
         ${If} $cleanupCheckOnly == 1
           ${If} $LANGUAGE == 2052
             MessageBox MB_RETRYCANCEL|MB_ICONSTOP "无法保证数据安全保留，因此已停止卸载或升级。请查看原因，将模型移到安装目录外并在设置中更新路径，然后重试。若要彻底删除应用数据，可取消后重新卸载，并选择“删除我的所有数据”。$\r$\n$\r$\n$cleanupOutput" IDRETRY openmathpix_cleanup_retry
+          ${ElseIf} $LANGUAGE == 1049
+            MessageBox MB_RETRYCANCEL|MB_ICONSTOP "Установка остановлена: не удалось безопасно сохранить ваши данные. Переместите модели за пределы папки установки и обновите путь в настройках, затем повторите попытку. Чтобы вместо этого удалить данные приложения, отмените удаление и запустите его снова, выбрав «Удалить все мои данные».$\r$\n$\r$\n$cleanupOutput" IDRETRY openmathpix_cleanup_retry
           ${Else}
             MessageBox MB_RETRYCANCEL|MB_ICONSTOP "Setup stopped because it could not safely preserve your data. Move models outside the installation folder and update Settings, then retry. To remove application data instead, cancel and start uninstall again with Delete all my data.$\r$\n$\r$\n$cleanupOutput" IDRETRY openmathpix_cleanup_retry
           ${EndIf}
         ${ElseIf} $LANGUAGE == 2052
           MessageBox MB_RETRYCANCEL|MB_ICONSTOP "部分应用数据无法删除。请连接模型所在的磁盘并关闭正在使用这些文件的程序，再重试。取消将保留应用；您也可以重新卸载并选择“保留我的数据”。$\r$\n$\r$\n$cleanupOutput" IDRETRY openmathpix_cleanup_retry
+        ${ElseIf} $LANGUAGE == 1049
+          MessageBox MB_RETRYCANCEL|MB_ICONSTOP "Не удалось удалить некоторые данные приложения. Подключите диски с моделями и закройте программы, использующие эти файлы, затем повторите попытку. «Отмена» оставит приложение установленным; можно снова запустить удаление и выбрать «Сохранить мои данные».$\r$\n$\r$\n$cleanupOutput" IDRETRY openmathpix_cleanup_retry
         ${Else}
           MessageBox MB_RETRYCANCEL|MB_ICONSTOP "Some application data could not be removed. Reconnect model drives and close programs using the files, then retry. Cancel keeps the application installed; you can uninstall again and choose Keep my data.$\r$\n$\r$\n$cleanupOutput" IDRETRY openmathpix_cleanup_retry
         ${EndIf}

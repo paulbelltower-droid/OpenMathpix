@@ -82,7 +82,8 @@ export function validateSettingsUpdates(input: unknown): Partial<AppSettings> {
         updates.theme = value as AppSettings['theme'];
         break;
       case 'language':
-        if (value !== 'en' && value !== 'zh-CN') throw new Error('Unsupported language.');
+        if (value !== 'en' && value !== 'zh-CN' && value !== 'ru')
+          throw new Error('Unsupported language.');
         updates.language = value;
         break;
       case 'afterSnip':

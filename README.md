@@ -11,6 +11,7 @@
   <a href="https://github.com/JhuoW/OpenMathpix/releases/latest"><img src="https://img.shields.io/github/v/release/JhuoW/OpenMathpix?label=Download%20for%20Windows&logo=windows&color=2563eb" alt="Download for Windows" height="28" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-6b7280" alt="License: AGPL-3.0" height="28" /></a>
   <a href="README.zh-CN.md"><img src="https://img.shields.io/badge/README-%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-0969da" alt="简体中文" height="28" /></a>
+  <a href="README.ru.md"><img src="https://img.shields.io/badge/README-%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-0969da" alt="Русский" height="28" /></a>
 </p>
 
 ## Features
@@ -33,7 +34,7 @@
   results are kept in a searchable history.
 - **Stays out of your way.** Lives in the system tray and starts with Windows. Optionally copies in
   the background and shows a small popup instead of opening the window.
-- English and 简体中文 interface, light and dark themes, and in-app updates.
+- English, 简体中文 and Русский interface, light and dark themes, and in-app updates.
 
 ## Download
 

@@ -3,8 +3,8 @@ import { test } from 'node:test';
 import { centredOver, createAboutHtml, LICENSE_URL, NOTICES_URL } from '../src/main/about-content';
 import { DEVELOPER_URL, PROJECT_URL } from '../src/main/release-version';
 
-test('About uses the runtime version and official developer and source links in both languages', () => {
-  for (const language of ['en', 'zh-CN'] as const) {
+test('About uses the runtime version and official developer and source links in every language', () => {
+  for (const language of ['en', 'zh-CN', 'ru'] as const) {
     const html = createAboutHtml(language, '2026.11.11', 'data:image/png;base64,AA==');
     assert.ok(html.includes(`lang="${language}"`));
     assert.ok(html.includes('2026.11.11'));
@@ -12,7 +12,9 @@ test('About uses the runtime version and official developer and source links in 
     assert.ok(html.includes(`href="${PROJECT_URL}"`));
     assert.ok(html.includes('Wei Zhuo'));
     assert.ok(html.includes('© 2026 Wei Zhuo'));
-    assert.ok(html.includes(language === 'en' ? 'Developer' : '开发者'));
+    const developer =
+      language === 'en' ? 'Developer' : language === 'ru' ? 'Разработчик' : '开发者';
+    assert.ok(html.includes(developer));
     assert.match(html, /script-src 'sha256-[A-Za-z0-9+/]+=*'/);
   }
 });

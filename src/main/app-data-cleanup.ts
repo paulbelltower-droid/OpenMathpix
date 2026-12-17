@@ -69,6 +69,7 @@ export async function assertModelsOutsideInstallDirectory(
     throw new Error(
       'A model or application profile is inside the installation folder. Move it outside that folder and update Settings before keeping data or upgrading.\n' +
         '模型或应用数据位于安装目录中。请先将其移到安装目录外，并在设置中更新路径，再保留数据卸载或升级。\n' +
+        'Модель или данные приложения находятся в папке установки. Переместите их за её пределы и обновите путь в настройках, прежде чем сохранять данные или обновляться.\n' +
         candidate,
     );
   }

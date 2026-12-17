@@ -28,6 +28,8 @@ test('the first Linux start follows the first preferred language with a translat
   assert.equal(languageForLocales(['zh-CN', 'en-US']), 'zh-CN');
   assert.equal(languageForLocales(['zh_TW']), 'zh-CN');
   assert.equal(languageForLocales(['zh']), 'zh-CN');
+  assert.equal(languageForLocales(['ru-RU', 'en-US']), 'ru');
+  assert.equal(languageForLocales(['ru']), 'ru');
   assert.equal(languageForLocales(['en-GB', 'zh-CN']), 'en');
   assert.equal(languageForLocales(['de-DE', 'zh-CN']), 'zh-CN');
   assert.equal(languageForLocales(['fr-FR']), 'en');

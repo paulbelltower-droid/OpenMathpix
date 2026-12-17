@@ -19,7 +19,7 @@ export function parseInstallerLanguage(text: string): InstallerLanguage | undefi
   // Ignore a byte order mark (U+FEFF) at the start of the file.
   const content = (text.charCodeAt(0) === 0xfeff ? text.slice(1) : text).trim();
   const language = content.split(/\r?\n/, 1)[0]?.trim();
-  if (language !== 'en' && language !== 'zh-CN') return undefined;
+  if (language !== 'en' && language !== 'zh-CN' && language !== 'ru') return undefined;
   return { language, stamp: content.replace(/\r\n/g, '\n') };
 }
 

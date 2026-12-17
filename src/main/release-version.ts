@@ -1,13 +1,15 @@
+import type { Language } from '../shared/types';
+
 export const PROJECT_URL = 'https://github.com/JhuoW/OpenMathpix';
 export const RELEASES_URL = `${PROJECT_URL}/releases`;
 export const LATEST_RELEASE_API = 'https://api.github.com/repos/JhuoW/OpenMathpix/releases/latest';
 export const DEVELOPER_URL = 'https://wei2hu0.github.io/';
 
 /** The README in the interface language. */
-export function userGuideUrl(language: 'en' | 'zh-CN'): string {
-  return language === 'zh-CN'
-    ? `${PROJECT_URL}/blob/master/README.zh-CN.md`
-    : `${PROJECT_URL}#readme`;
+export function userGuideUrl(language: Language): string {
+  if (language === 'zh-CN') return `${PROJECT_URL}/blob/master/README.zh-CN.md`;
+  if (language === 'ru') return `${PROJECT_URL}/blob/master/README.ru.md`;
+  return `${PROJECT_URL}#readme`;
 }
 
 /** A new GitHub issue, prefilled with the details a bug report needs. */

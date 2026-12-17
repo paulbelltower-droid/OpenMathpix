@@ -11,6 +11,7 @@
   <a href="https://github.com/JhuoW/OpenMathpix/releases/latest"><img src="https://img.shields.io/github/v/release/JhuoW/OpenMathpix?label=%E4%B8%8B%E8%BD%BD%20Windows%20%E7%89%88&logo=windows&color=2563eb" alt="下载 Windows 版" height="28" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-AGPL--3.0-6b7280" alt="许可证：AGPL-3.0" height="28" /></a>
   <a href="README.md"><img src="https://img.shields.io/badge/README-English-0969da" alt="English" height="28" /></a>
+  <a href="README.ru.md"><img src="https://img.shields.io/badge/README-%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-0969da" alt="Русский" height="28" /></a>
 </p>
 
 ## 功能亮点
@@ -28,7 +29,7 @@
   需要图片时，可 **复制图片** 或 **保存图片…** 为 PNG / SVG。
 - **方便修改。** 直接修改源码修正个别符号，预览实时更新。近期结果保存在可搜索的历史记录中。
 - **不打扰工作。** 常驻系统托盘，随 Windows 自动启动。也可以设为后台复制，只在角落弹出一个小提示，不打开主窗口。
-- 支持 English / 简体中文界面、浅色与深色主题，以及应用内更新。
+- 支持 English / 简体中文 / Русский 界面、浅色与深色主题，以及应用内更新。
 
 ## 下载安装
 

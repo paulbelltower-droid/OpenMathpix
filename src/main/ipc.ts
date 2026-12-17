@@ -56,9 +56,10 @@ export function registerIpcHandlers(
   const ensureRunning = () => {
     if (actions.isQuitting()) {
       throw new Error(
-        getSettings().language === 'zh-CN'
-          ? 'OpenMathpix 正在完成操作并退出，请稍候。'
-          : 'OpenMathpix is finishing pending operations before exiting. Please wait.',
+        translate(
+          getSettings().language,
+          'OpenMathpix is finishing pending operations before exiting. Please wait.',
+        ),
       );
     }
   };
@@ -183,12 +184,12 @@ export function registerIpcHandlers(
     );
     ipcMain.handle(channels.SELECT_DOWNLOAD_DIRECTORY, () =>
       changeModel(async () => {
-        const chinese = getSettings().language === 'zh-CN';
+        const language = getSettings().language;
         const selected = await dialog.showOpenDialog(mainWindow, {
-          title: chinese ? '选择模型存储位置' : 'Choose Model Storage Location',
+          title: translate(language, 'Choose Model Storage Location'),
           defaultPath: getSettings()[downloadKey] || undefined,
           properties: ['openDirectory', 'createDirectory'],
-          buttonLabel: chinese ? '使用此位置' : 'Use This Location',
+          buttonLabel: translate(language, 'Use This Location'),
         });
         if (selected.canceled || !selected.filePaths[0]) return null;
         const active = await model.getStatus();
@@ -203,13 +204,11 @@ export function registerIpcHandlers(
     );
     ipcMain.handle(channels.SELECT, () =>
       changeModel(async () => {
+        const language = getSettings().language;
         const selected = await dialog.showOpenDialog(mainWindow, {
-          title:
-            getSettings().language === 'zh-CN'
-              ? `选择本地 ${label} 模型`
-              : `Select Local ${label} Model`,
+          title: translate(language, 'Select Local {label} Model', { label }),
           properties: ['openDirectory'],
-          buttonLabel: getSettings().language === 'zh-CN' ? '选择模型' : 'Select Model',
+          buttonLabel: translate(language, 'Select Model'),
         });
         if (selected.canceled || !selected.filePaths[0]) return null;
         return saveSettings({ [pathKey]: selected.filePaths[0] });
@@ -217,36 +216,30 @@ export function registerIpcHandlers(
     );
     ipcMain.handle(channels.CLEAR, () =>
       changeModel(async () => {
-        const chinese = getSettings().language === 'zh-CN';
+        const language = getSettings().language;
         const active = await model.getStatus();
         const managed = active.managed === true;
         const answer = await dialog.showMessageBox(mainWindow, {
           type: 'warning',
-          title: managed
-            ? chinese
-              ? '卸载本地模型'
-              : 'Uninstall Local Model'
-            : chinese
-              ? '断开模型连接'
-              : 'Disconnect Model',
-          message: managed
-            ? chinese
-              ? '删除当前本地模型文件？'
-              : 'Delete the current local model files?'
-            : chinese
-              ? '断开当前模型连接？'
-              : 'Disconnect the current model?',
-          detail: managed
-            ? (chinese
-                ? '将删除以下由 OpenMathpix 下载的模型，之后可重新下载。截图历史和其他设置会保留。'
-                : 'The model downloaded by OpenMathpix below will be deleted. You can download it again later. History and other settings are kept.') +
-              `\n\n${active.modelPath || active.downloadDirectory || ''}`
-            : chinese
-              ? '此模型是从已有文件夹导入的。只移除软件中的连接，原始文件会保留。'
-              : 'This model was imported from an existing folder. Its original files will be kept; only the connection is removed.',
-          buttons: chinese
-            ? [managed ? '删除模型' : '断开连接', '取消']
-            : [managed ? 'Delete Model' : 'Disconnect', 'Cancel'],
+          title: translate(language, managed ? 'Uninstall Local Model' : 'Disconnect Model'),
+          message: translate(
+            language,
+            managed ? 'Delete the current local model files?' : 'Disconnect the current model?',
+          ),
+          detail:
+            (managed
+              ? translate(
+                  language,
+                  'The model downloaded by OpenMathpix below will be deleted. You can download it again later. History and other settings are kept.',
+                )
+              : translate(
+                  language,
+                  'This model was imported from an existing folder. Its original files will be kept; only the connection is removed.',
+                )) + `\n\n${active.modelPath || active.downloadDirectory || ''}`,
+          buttons: [
+            translate(language, managed ? 'Delete Model' : 'Disconnect'),
+            translate(language, 'Cancel'),
+          ],
           defaultId: 1,
           cancelId: 1,
           noLink: true,
@@ -307,13 +300,13 @@ export function registerIpcHandlers(
   ipcMain.handle(IPC.FORMULA_SAVE_IMAGE, async (_event, latex: unknown) => {
     const source = typeof latex === 'string' ? latex : '';
     const svg = await formulaSvg(source); // Report bad LaTeX before asking for a file name.
-    const zh = getSettings().language === 'zh-CN';
+    const language = getSettings().language;
     const { canceled, filePath } = await dialog.showSaveDialog(mainWindow, {
-      title: zh ? '保存公式图片' : 'Save Formula Image',
+      title: translate(language, 'Save Formula Image'),
       defaultPath: join(app.getPath('pictures'), 'formula.png'),
       filters: [
-        { name: zh ? 'PNG 图片' : 'PNG image', extensions: ['png'] },
-        { name: zh ? 'SVG 矢量图' : 'SVG vector image', extensions: ['svg'] },
+        { name: translate(language, 'PNG image'), extensions: ['png'] },
+        { name: translate(language, 'SVG vector image'), extensions: ['svg'] },
       ],
     });
     if (canceled || !filePath) return null;

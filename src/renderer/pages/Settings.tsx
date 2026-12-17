@@ -84,6 +84,7 @@ const settingsTabs: { value: SettingsTab; label: TranslationKey }[] = [
 const languages: { value: Language; label: string }[] = [
   { value: 'en', label: 'English' },
   { value: 'zh-CN', label: '简体中文' },
+  { value: 'ru', label: 'Русский' },
 ];
 
 function FieldError({ message: error }: { message?: string }) {

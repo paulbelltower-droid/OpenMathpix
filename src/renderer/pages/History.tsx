@@ -144,7 +144,7 @@ export default function History() {
                   <span className="mb-1 flex items-center gap-2">
                     <span className="text-xs text-gray-400">
                       {new Date(item.timestamp).toLocaleString(
-                        language === 'zh-CN' ? 'zh-CN' : 'en-US',
+                        language === 'zh-CN' ? 'zh-CN' : language === 'ru' ? 'ru-RU' : 'en-US',
                       )}
                     </span>
                     <span className="text-[11px] px-1.5 py-0.5 bg-gray-100 dark:bg-gray-700 rounded">

@@ -14,6 +14,10 @@ test('settings accept local endpoints, normalize text, and allow clearing a toke
   );
 });
 
+test('Russian is an accepted interface language', () => {
+  assert.deepEqual(validateSettingsUpdates({ language: 'ru' }), { language: 'ru' });
+});
+
 test('invalid settings cannot cross the IPC boundary', () => {
   for (const updates of [
     null,

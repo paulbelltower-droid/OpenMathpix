@@ -1,4 +1,5 @@
 import type { Language } from './types';
+import russian from './i18n-ru';
 
 /** English copy is also the translation key, so missing developer diagnostics remain readable. */
 const chinese = {
@@ -543,6 +544,50 @@ const chinese = {
   'Unsupported model download source.': '不支持此模型下载源。',
   'Invalid history update.': '历史记录更新无效。',
   'Invalid clipboard text.': '剪贴板内容无效。',
+
+  // Native dialogs, notifications and update prompts
+  'OpenMathpix is finishing pending operations before exiting. Please wait.':
+    'OpenMathpix 正在完成操作并退出，请稍候。',
+  'Choose Model Storage Location': '选择模型存储位置',
+  'Use This Location': '使用此位置',
+  'Select Local {label} Model': '选择本地 {label} 模型',
+  'Select Model': '选择模型',
+  'Uninstall Local Model': '卸载本地模型',
+  'Delete the current local model files?': '删除当前本地模型文件？',
+  'Disconnect the current model?': '断开当前模型连接？',
+  'The model downloaded by OpenMathpix below will be deleted. You can download it again later. History and other settings are kept.':
+    '将删除以下由 OpenMathpix 下载的模型，之后可重新下载。截图历史和其他设置会保留。',
+  'This model was imported from an existing folder. Its original files will be kept; only the connection is removed.':
+    '此模型是从已有文件夹导入的。只移除软件中的连接，原始文件会保留。',
+  'Delete Model': '删除模型',
+  'Save Formula Image': '保存公式图片',
+  'PNG image': 'PNG 图片',
+  'SVG vector image': 'SVG 矢量图',
+  'Install Update': '安装更新',
+  'OpenMathpix {version} is ready to install': 'OpenMathpix {version} 已下载',
+  'OpenMathpix will close, install the update and open again. Your settings, history and models are kept.':
+    'OpenMathpix 将退出并完成安装，然后自动重新打开。设置、历史记录和模型都会保留。',
+  'Check for Updates': '检查更新',
+  'OpenMathpix {version} is available': 'OpenMathpix {version} 已发布',
+  'OpenMathpix is up to date': '当前已是最新版本',
+  'Current version: {current}. Download the update here (about {size} MB), then restart to install it. Your settings, history and models are kept.':
+    '当前版本：{current}。可以在应用内下载更新（约 {size} MB），下载完成后重启即可安装；设置、历史记录和模型都会保留。',
+  'Current version: {current}. Open the release page to download and install the update. Your settings and history are preserved.':
+    '当前版本：{current}。打开发布页面下载安装包，安装即可更新；设置和历史记录会保留。',
+  'Current version: {current}\nLatest public release: {latest}':
+    '当前版本：{current}\n最新公开版本：{latest}',
+  'Release Notes': '查看更新说明',
+  OK: '确定',
+  'Could not check for updates': '暂时无法检查更新',
+  'Check your connection and try again. GitHub may be unavailable or rate limiting requests. You can also view releases in your browser.':
+    '请检查网络连接后重试。GitHub 可能暂时不可用或请求过于频繁，也可以在浏览器中查看发布页面。',
+  'View Releases': '查看发布页面',
+  'Some changes or operations are still pending.': '仍有未保存的更改或未完成的操作。',
+  'Return to finish recognition or resolve save errors. Exiting now may lose unsaved changes.':
+    '返回应用以完成识别或修复保存错误。强制退出可能丢失尚未保存的内容。',
+  'Return to App': '返回应用',
+  'Exit Anyway': '仍然退出',
+  'Saving changes and finishing operations…': '正在保存并完成操作…',
 } as const;
 
 export type TranslationKey = keyof typeof chinese;
@@ -553,7 +598,8 @@ export function translate(
   key: TranslationKey,
   params: TranslationParams = {},
 ): string {
-  const message: string = language === 'zh-CN' ? chinese[key] : key;
+  const message: string =
+    language === 'zh-CN' ? chinese[key] : language === 'ru' ? russian[key] : key;
   return message.replace(/\{(\w+)\}/g, (placeholder, name: string) =>
     Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : placeholder,
   );
@@ -622,26 +668,154 @@ const translatedMessages = (Object.entries(chinese) as [TranslationKey, string][
   )
   .sort(([a], [b]) => b.length - a.length);
 
+/** Convert the Chinese errors thrown by local engines (and their dynamic variants). */
+function toEnglishError(message: string): string {
+  if (engineErrors[message]) return engineErrors[message];
+  return message
+    .replace(
+      /^公式输出超过 (\d+) 个 token，结果可能不完整，请分别框选较短的公式。$/,
+      'Formula output exceeded $1 tokens. Capture shorter formulas separately to avoid incomplete output.',
+    )
+    .replace(
+      /^MFR 模型输入 (.+) 类型不兼容，请重新下载模型。$/,
+      'Incompatible MFR input $1. Please download the model again.',
+    )
+    .replace(
+      /^MFR 模型输出 (.+) 类型不兼容，请重新下载模型。$/,
+      'Incompatible MFR output $1. Please download the model again.',
+    )
+    .replace(/^MFR 输出了无效的词表 ID：(.+)。$/, 'MFR returned an invalid vocabulary ID: $1.')
+    .replace(
+      /^MFR maxTokens 必须是 1 到 (\d+) 的整数。$/,
+      'MFR maxTokens must be an integer from 1 to $1.',
+    )
+    .replace(
+      /^MFR timeoutMs 必须大于 0 且不超过 300000。$/,
+      'MFR timeoutMs must be greater than 0 and not exceed 300000.',
+    );
+}
+
+/** Complete messages may be composed into one toast; translate each known sentence. */
+const russianMessages = translatedMessages.map(([key]) => [key, russian[key]] as const);
+
+/** Engine and model errors that are not part of the regular UI dictionary. */
+const russianErrors: Record<string, string> = {
+  'The TexTeller model files are incompatible or corrupt. Please download the model again.':
+    'Файлы модели TexTeller несовместимы или повреждены. Скачайте модель заново.',
+  'The TexTeller engine has closed. Please enable local recognition again.':
+    'Движок TexTeller закрыт. Включите локальное распознавание заново.',
+  'TexTeller is recognizing another screenshot. Please wait and retry.':
+    'TexTeller распознаёт другой снимок. Подождите и повторите попытку.',
+  'The screen2tex model files are incompatible or corrupt. Please download the model again.':
+    'Файлы модели screen2tex несовместимы или повреждены. Скачайте модель заново.',
+  'The screen2tex engine has closed. Please enable local recognition again.':
+    'Движок screen2tex закрыт. Включите локальное распознавание заново.',
+  'screen2tex is recognizing another screenshot. Please wait and retry.':
+    'screen2tex распознаёт другой снимок. Подождите и повторите попытку.',
+  'Invalid MFR configuration. Please download the model again.':
+    'Некорректная конфигурация MFR. Скачайте модель заново.',
+  'Incompatible image processing configuration. Please download the official MFR-1.5 model again.':
+    'Несовместимая конфигурация обработки изображений. Скачайте официальную модель MFR-1.5 заново.',
+  'The screenshot is empty. Please capture the formula again.':
+    'Снимок пуст. Сделайте снимок формулы заново.',
+  'The screenshot exceeds 25 MB. Please select a smaller region.':
+    'Размер снимка превышает 25 МБ. Выделите область поменьше.',
+  'Cannot read the image. Use a valid PNG/JPEG image and select a smaller region.':
+    'Не удалось прочитать изображение. Используйте корректный PNG/JPEG и выделите область поменьше.',
+  'Cannot convert the screenshot to an RGB image.':
+    'Не удалось преобразовать снимок в изображение RGB.',
+  'No recognizable formula in the screenshot. Please capture a formula region again.':
+    'На снимке не найдено распознаваемых формул. Сделайте снимок области с формулой заново.',
+  'Incompatible ONNX model. Please download the official MFR-1.5 model again.':
+    'Несовместимая модель ONNX. Скачайте официальную модель MFR-1.5 заново.',
+  'Incompatible generation configuration. Please download the official MFR-1.5 model again.':
+    'Несовместимая конфигурация генерации. Скачайте официальную модель MFR-1.5 заново.',
+  'Local formula recognition timed out. Select a smaller region or a shorter formula and retry.':
+    'Локальное распознавание формулы превысило время ожидания. Выделите область поменьше или сократите формулу и повторите попытку.',
+  'The MFR encoder returned an invalid result. Please download the model again.':
+    'Кодировщик MFR вернул неверный результат. Скачайте модель заново.',
+  'The MFR decoder returned an invalid result. Please download the model again.':
+    'Декодер MFR вернул неверный результат. Скачайте модель заново.',
+  'MFR returned invalid probabilities. Retry or download the model again.':
+    'MFR вернул недопустимые вероятности. Повторите попытку или скачайте модель заново.',
+  'No formula recognized. Capture a clear single formula and retry.':
+    'Формула не распознана. Сделайте чёткий снимок одной формулы и повторите попытку.',
+  'The MFR engine has closed. Please enable local recognition again.':
+    'Движок MFR закрыт. Включите локальное распознавание заново.',
+  'MFR is recognizing another screenshot. Please wait and retry.':
+    'MFR распознаёт другой снимок. Подождите и повторите попытку.',
+  'Invalid tokenizer.json. Please download the model again.':
+    'Некорректный tokenizer.json. Скачайте модель заново.',
+  'MFR requires a ByteLevel BPE tokenizer. Please download the official MFR-1.5 model again.':
+    'MFR требует токенизатор ByteLevel BPE. Скачайте официальную модель MFR-1.5 заново.',
+  'Invalid tokenizer vocabulary IDs. Please download the model again.':
+    'Недопустимые ID словаря токенизатора. Скачайте модель заново.',
+  'The MFR tokenizer contains an invalid ByteLevel character.':
+    'Токенизатор MFR содержит недопустимый символ ByteLevel.',
+  'The MFR tokenizer vocabulary is empty. Please download the model again.':
+    'Словарь токенизатора MFR пуст. Скачайте модель заново.',
+  'MFR timeoutMs must be greater than 0 and not exceed 300000.':
+    'MFR timeoutMs должен быть больше 0 и не превышать 300000.',
+};
+
+function localizeRussian(message: string): string {
+  if (Object.prototype.hasOwnProperty.call(russian, message))
+    return russian[message as TranslationKey];
+  if (Object.prototype.hasOwnProperty.call(russianErrors, message)) return russianErrors[message];
+  let translated = message;
+  for (const [key, value] of russianMessages) translated = translated.split(key).join(value);
+  return translated
+    .replace(
+      /^The model is disabled, but some cached files could not be removed\. Remaining cache: (.+)\. Close programs using these files and retry Clear Model Cache\.$/,
+      'Модель отключена, но некоторые кэшированные файлы не удалось удалить. Остался кэш: $1. Закройте программы, использующие эти файлы, и повторите «Очистить кэш модели».',
+    )
+    .replace(
+      /Missing or unreadable files: (.+?)\.(?=\s|$)/g,
+      'Отсутствуют или не читаются файлы: $1.',
+    )
+    .replace(
+      /Incomplete, corrupt, or incompatible files: (.+?)\.(?=\s|$)/g,
+      'Неполные, повреждённые или несовместимые файлы: $1.',
+    )
+    .replace(
+      /Model integrity check failed: (.+?)\. Please retry the download\./g,
+      'Проверка целостности модели не пройдена: $1. Повторите загрузку.',
+    )
+    .replace(
+      /PaddleOCR server error \((\d+)\)\. Please retry later\./g,
+      'Ошибка сервера PaddleOCR ($1). Повторите попытку позже.',
+    )
+    .replace(
+      /Model download failed \(HTTP (\d+)\): (.+?)\.(?=\s|$)/g,
+      'Не удалось скачать модель (HTTP $1): $2.',
+    )
+    .replace(
+      /^Formula output exceeded (\d+) tokens\. Capture shorter formulas separately to avoid incomplete output\.$/,
+      'Вывод формулы превысил $1 токенов. Сделайте снимки более коротких формул по отдельности, чтобы результат не был неполным.',
+    )
+    .replace(
+      /^Incompatible MFR input (.+)\. Please download the model again\.$/,
+      'Несовместимый тип входных данных MFR: $1. Скачайте модель заново.',
+    )
+    .replace(
+      /^Incompatible MFR output (.+)\. Please download the model again\.$/,
+      'Несовместимый тип выходных данных MFR: $1. Скачайте модель заново.',
+    )
+    .replace(
+      /^MFR returned an invalid vocabulary ID: (.+)\.$/,
+      'MFR вернул недопустимый ID словаря: $1.',
+    )
+    .replace(
+      /^MFR maxTokens must be an integer from 1 to (\d+)\.$/,
+      'MFR maxTokens должен быть целым числом от 1 до $1.',
+    );
+}
+
 /** Translate display messages only. Model output, file paths and technical details are preserved. */
 export function localizeError(language: Language, original: string): string {
   const message = original.replace(/^Error invoking remote method '[^']+':\s*(?:Error:\s*)?/, '');
-  if (language === 'en') {
-    if (engineErrors[message]) return engineErrors[message];
-    return message
-      .replace(
-        /^公式输出超过 (\d+) 个 token，结果可能不完整，请分别框选较短的公式。$/,
-        'Formula output exceeded $1 tokens. Capture shorter formulas separately to avoid incomplete output.',
-      )
-      .replace(
-        /^MFR 模型输入 (.+) 类型不兼容，请重新下载模型。$/,
-        'Incompatible MFR input $1. Please download the model again.',
-      )
-      .replace(
-        /^MFR 模型输出 (.+) 类型不兼容，请重新下载模型。$/,
-        'Incompatible MFR output $1. Please download the model again.',
-      )
-      .replace(/^MFR 输出了无效的词表 ID：(.+)。$/, 'MFR returned an invalid vocabulary ID: $1.');
-  }
+  if (language === 'en') return toEnglishError(message);
+  if (language === 'ru') return localizeRussian(toEnglishError(message));
   if (Object.prototype.hasOwnProperty.call(chinese, message))
     return chinese[message as TranslationKey];
   let translated = message;

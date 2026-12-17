@@ -35,7 +35,7 @@ nsis:
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
-  installerLanguages: [en_US, zh_CN]
+  installerLanguages: [en_US, zh_CN, ru_RU]
   displayLanguageSelector: false
   include: build/installer.nsh
   createDesktopShortcut: true

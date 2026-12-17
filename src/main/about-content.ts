@@ -58,6 +58,18 @@ const text = {
     ok: '确定',
     opens: '在浏览器中打开',
   },
+  ru: {
+    title: 'О OpenMathpix',
+    version: 'Версия',
+    tagline: 'Сделайте снимок любой формулы и получите LaTeX прямо на своём компьютере.',
+    developer: 'Разработчик',
+    source: 'Исходный код',
+    license: 'Лицензия',
+    notices: 'Сторонние уведомления',
+    copyright: 'Авторские права',
+    ok: 'ОК',
+    opens: 'Откроется в браузере',
+  },
 };
 
 // Enter and Escape close the dialog like a native one; Enter on a focused link opens it.

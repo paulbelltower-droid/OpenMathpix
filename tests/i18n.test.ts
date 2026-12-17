@@ -139,9 +139,10 @@ test('the option to snip without dimming has English and Chinese copy', () => {
   );
 });
 
-test('the Copy for InDesign action explains the Insert MathML workflow in both languages', () => {
+test('the Copy for InDesign action explains the Insert MathML workflow in every language', () => {
   assert.equal(translate('en', 'Copy for InDesign'), 'Copy for InDesign');
   assert.equal(translate('zh-CN', 'Copy for InDesign'), '为 InDesign 复制');
+  assert.equal(translate('ru', 'Copy for InDesign'), 'Копировать для InDesign');
   assert.match(
     translate('en', 'In InDesign: Object > Insert MathML... → paste → >> → Place.'),
     /Object > Insert MathML/,
@@ -149,5 +150,44 @@ test('the Copy for InDesign action explains the Insert MathML workflow in both l
   assert.match(
     translate('zh-CN', 'In InDesign: Object > Insert MathML... → paste → >> → Place.'),
     /对象 > 插入 MathML/,
+  );
+  assert.match(
+    translate('ru', 'In InDesign: Object > Insert MathML... → paste → >> → Place.'),
+    /Object > Insert MathML/,
+  );
+});
+
+test('the interface is translated into Russian', () => {
+  assert.equal(translate('ru', 'Settings'), 'Настройки');
+  assert.equal(translate('ru', 'Snip'), 'Снимок');
+  assert.equal(translate('ru', 'New Snip'), 'Новый снимок');
+  assert.equal(translate('ru', 'Import Existing Model...'), 'Импортировать существующую модель...');
+  assert.equal(
+    translate('ru', 'Model folder: {path}', { path: 'C:\\Models\\x' }),
+    'Папка модели: C:\\Models\\x',
+  );
+  assert.equal(translate('ru', 'Unsupported language.'), 'Неподдерживаемый язык.');
+});
+
+test('Russian errors translate engine messages, placeholders and composed toasts', () => {
+  assert.equal(
+    localizeError('ru', 'TexTeller 模型文件不兼容或已损坏，请重新下载模型。'),
+    'Файлы модели TexTeller несовместимы или повреждены. Скачайте модель заново.',
+  );
+  assert.equal(
+    localizeError('ru', '公式输出超过 256 个 token，结果可能不完整，请分别框选较短的公式。'),
+    'Вывод формулы превысил 256 токенов. Сделайте снимки более коротких формул по отдельности, чтобы результат не был неполным.',
+  );
+  assert.equal(
+    localizeError('ru', 'MFR maxTokens 必须是 1 到 4096 的整数。'),
+    'MFR maxTokens должен быть целым числом от 1 до 4096.',
+  );
+  assert.equal(
+    localizeError('ru', 'Missing or unreadable files: /tmp/vocab.json.'),
+    'Отсутствуют или не читаются файлы: /tmp/vocab.json.',
+  );
+  assert.equal(
+    localizeError('ru', 'Copied! Could not apply the copy style; copied plain LaTeX instead.'),
+    'Скопировано! Не удалось применить стиль копирования; вместо этого скопирован обычный LaTeX.',
   );
 });

@@ -45,6 +45,7 @@ export function languageForLocales(locales: readonly string[]): Language {
     const tag = locale.trim().toLowerCase();
     if (/^zh(?:[-_]|$)/.test(tag)) return 'zh-CN';
     if (/^en(?:[-_]|$)/.test(tag)) return 'en';
+    if (/^ru(?:[-_]|$)/.test(tag)) return 'ru';
   }
   return 'en';
 }

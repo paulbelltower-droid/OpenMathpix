@@ -248,9 +248,7 @@ export default function App() {
             role="status"
             className="rounded-lg bg-white dark:bg-gray-800 px-5 py-4 shadow-lg text-sm"
           >
-            {language === 'zh-CN'
-              ? '正在保存并完成操作…'
-              : 'Saving changes and finishing operations…'}
+            {t('Saving changes and finishing operations…')}
           </p>
         </div>
       )}

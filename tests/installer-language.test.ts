@@ -20,6 +20,10 @@ test('reads the language chosen in Setup with its installation stamp', () => {
     language: 'en',
     stamp: 'en\n1',
   });
+  assert.deepEqual(parseInstallerLanguage('ru\r\n2\r\n'), {
+    language: 'ru',
+    stamp: 'ru\n2',
+  });
   for (const invalid of ['', 'fr\n1', 'ZH-cn\n1', 'zh\n1']) {
     assert.equal(parseInstallerLanguage(invalid), undefined, invalid);
   }
