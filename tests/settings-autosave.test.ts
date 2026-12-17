@@ -28,6 +28,7 @@ const initial: AppSettings = {
   latexCopyStyle: 'plain',
   jpegQuality: 95,
   imageDpi: 300,
+  tiffLzw: true,
   cleanLatex: true,
   launchAtLogin: true,
   autoCheckUpdates: true,

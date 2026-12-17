@@ -28,6 +28,18 @@ test('several cloud formulas are wrapped individually and stay separated', () =>
   assert.equal(formatLatexForCopy('', 'inline', noMathML), '');
 });
 
+test('bare function names are normalized before copying and MathML export', () => {
+  assert.deepEqual(latexFormulas('cos x'), ['\\cos x']);
+  assert.equal(formatLatexForCopy('sin x + cos y', 'plain', noMathML), '\\sin x + \\cos y');
+  assert.equal(
+    copyTextFor({ latex: 'tan x', markdown: '$tan x$', text: 'tan x' }, 'latex', 'plain', noMathML),
+    '\\tan x',
+  );
+  const mathml = formatLatexForCopy(String.raw`cos\varphi_i`, 'mathml', latexToMathML);
+  assert.match(mathml, /<mi>cos<\/mi>/);
+  assert.doesNotMatch(mathml, /<mi>c<\/mi><mi>o<\/mi><mi>s<\/mi>/);
+});
+
 test('Markdown and text tabs are copied as shown', () => {
   const result = { latex: 'x', markdown: '# Title', text: 'Title' };
   assert.equal(copyTextFor(result, 'markdown', 'mathml', noMathML), '# Title');

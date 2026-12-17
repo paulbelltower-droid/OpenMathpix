@@ -180,6 +180,8 @@ export interface AppSettings {
   jpegQuality: number;
   /** Target density for copied and saved raster formula images, 72-600 DPI. */
   imageDpi: number;
+  /** Compress TIFF images with LZW; off means an uncompressed TIFF. */
+  tiffLzw: boolean;
   /** Tidy tokenized MFR output (spacing, redundant braces) without changing the formula. */
   cleanLatex: boolean;
   modelSource: ModelSource;

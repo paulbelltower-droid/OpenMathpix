@@ -3,6 +3,7 @@ import React from 'react';
 interface SourceEditorProps {
   value: string;
   onChange: (value: string) => void;
+  onBlur?: () => void;
   label: string;
   minRows?: number;
   autoFocus?: boolean;
@@ -12,6 +13,7 @@ interface SourceEditorProps {
 export default function SourceEditor({
   value,
   onChange,
+  onBlur,
   label,
   minRows = 2,
   autoFocus,
@@ -34,6 +36,7 @@ export default function SourceEditor({
       autoCorrect="off"
       autoFocus={autoFocus}
       onChange={(event) => onChange(event.target.value)}
+      onBlur={onBlur}
       className="block w-full resize-none rounded-md border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60 px-3 py-2 font-mono text-[13px] leading-relaxed focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white dark:focus:bg-gray-800"
     />
   );

@@ -30,9 +30,10 @@
   MathML for an editable Microsoft Word equation. For Adobe InDesign 2025+, use **Copy for InDesign**,
   then in InDesign choose **Object → Insert MathML…**, paste the code, click **`>>`**, and click **Place**.
   Need a picture instead? **Copy Image** or **Save Image…** as PNG, JPEG, TIFF, or SVG. JPEG
-  quality and DPI are set in Settings.
-- **Easy to correct.** Fix a symbol in the source and the preview updates as you type. Recent
-  results are kept in a searchable history.
+  quality, DPI and TIFF LZW compression are set in Settings.
+- **Easy to correct.** Fix a symbol in the source and the preview updates as you type. Known
+  function names such as `sin`, `cos` and `ln` are recognized without a backslash and converted
+  to LaTeX commands. Recent results are kept in a searchable history.
 - **Stays out of your way.** Lives in the system tray and starts with Windows. Optionally copies in
   the background and shows a small popup instead of opening the window.
 - English, 简体中文 and Русский interface, light and dark themes, and in-app updates.

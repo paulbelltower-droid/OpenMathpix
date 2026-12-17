@@ -26,6 +26,8 @@ export interface FormulaRasterOptions {
   dpi?: number;
   /** JPEG quality, 1-100. */
   jpegQuality?: number;
+  /** Compress TIFF with LZW (default); false writes an uncompressed TIFF. */
+  tiffLzw?: boolean;
 }
 
 let convert: Promise<(latex: string) => string> | undefined;
@@ -142,12 +144,13 @@ export async function formulaRasterImage(
     JPEG_QUALITY_MAX,
     JPEG_QUALITY_DEFAULT,
   );
+  const tiffLzw = options.tiffLzw ?? true;
   const image = sharp(Buffer.from(await formulaSvg(latex)), { density: dpi })
     .flatten({ background: '#ffffff' })
     .withMetadata({ density: dpi });
   if (format === 'png') return image.png().toBuffer();
   if (format === 'jpeg') return image.jpeg({ quality }).toBuffer();
-  return image.tiff({ compression: 'lzw' }).toBuffer();
+  return image.tiff({ compression: tiffLzw ? 'lzw' : 'none' }).toBuffer();
 }
 
 /** A PNG on white (readable in dark chat themes too), rendered at `scale`× pixel density. */

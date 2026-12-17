@@ -6,6 +6,7 @@ import { useAppStore } from '../store';
 import { useI18n } from '../hooks/useI18n';
 import { isEdited } from '../result-edit';
 import type { OCRResult } from '../../shared/types';
+import { normalizeLatexFunctions } from '../../shared/latex-functions';
 import FormulaPreview from './FormulaPreview';
 import GetStarted from './GetStarted';
 import { engineIsActive } from '../engine-status';
@@ -229,6 +230,10 @@ function LatexView({ result }: { result: OCRResult }) {
             label={t('LaTeX source')}
             value={latex}
             onChange={(value) => editResult('latex', value)}
+            onBlur={() => {
+              const normalized = normalizeLatexFunctions(latex);
+              if (normalized !== latex) editResult('latex', normalized);
+            }}
           />
           <p className="text-[11px] text-gray-400">
             {t('Edit the source to correct the result; copies and history use your changes.')}

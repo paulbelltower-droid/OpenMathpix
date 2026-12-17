@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useAppStore, historySaver } from '../store';
 import { useI18n } from '../hooks/useI18n';
 import type { HistoryItem, OCRResult } from '../../shared/types';
+import { normalizeLatexFunctions } from '../../shared/latex-functions';
 import { copyResult } from '../copy';
 import { InlineFormula } from '../components/FormulaPreview';
 import { CopyIcon, TrashIcon } from '../components/Icons';
@@ -11,7 +12,7 @@ const LOCAL_PIPELINES = new Set<HistoryItem['pipeline']>(['MFR-1.5', 'TexTeller'
 
 function toResult(item: HistoryItem): OCRResult {
   return {
-    latex: item.resultLatex,
+    latex: normalizeLatexFunctions(item.resultLatex),
     markdown: item.resultMarkdown,
     text: item.resultText,
     rawResponse: null,

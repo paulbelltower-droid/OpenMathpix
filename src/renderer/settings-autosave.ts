@@ -26,6 +26,7 @@ export type SettingsGroup =
   | 'cleanLatex'
   | 'jpegQuality'
   | 'imageDpi'
+  | 'tiffLzw'
   | 'modelSource'
   | 'launchAtLogin'
   | 'autoCheckUpdates';

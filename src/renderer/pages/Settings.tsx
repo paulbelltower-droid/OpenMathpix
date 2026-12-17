@@ -216,7 +216,8 @@ export default function Settings() {
       !!errors.latexCopyStyle ||
       !!errors.cleanLatex ||
       !!errors.jpegQuality ||
-      !!errors.imageDpi,
+      !!errors.imageDpi ||
+      !!errors.tiffLzw,
     general:
       !!errors.theme ||
       !!errors.historyLimit ||
@@ -641,6 +642,23 @@ export default function Settings() {
                 </span>
                 <FieldError message={errors.imageDpi} />
               </label>
+              <label className="flex items-start gap-3">
+                <input
+                  type="checkbox"
+                  checked={local.tiffLzw}
+                  onChange={(event) => settingsSession.edit('tiffLzw', event.target.checked, true)}
+                  className="mt-1"
+                />
+                <span>
+                  <span className="block text-sm font-medium">{t('Compress TIFF with LZW')}</span>
+                  <span className="block text-xs text-gray-500">
+                    {t(
+                      'Lossless compression; keeps TIFF smaller. Turn off to save uncompressed TIFF.',
+                    )}
+                  </span>
+                </span>
+              </label>
+              <FieldError message={errors.tiffLzw} />
             </fieldset>
           </section>
         )}

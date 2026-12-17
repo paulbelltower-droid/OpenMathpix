@@ -601,6 +601,10 @@ const chinese = {
     '可保存为 PNG、JPEG、TIFF 或 SVG。JPEG 质量和图像分辨率可在设置中调整。',
   'JPEG image': 'JPEG 图片',
   'TIFF image': 'TIFF 图片',
+  'Compress TIFF with LZW': '使用 LZW 压缩 TIFF',
+  'Lossless compression; keeps TIFF smaller. Turn off to save uncompressed TIFF.':
+    '无损压缩，可减小 TIFF 文件体积。关闭后保存未压缩的 TIFF。',
+  'TIFF LZW compression must be on or off.': 'TIFF LZW 压缩必须为开启或关闭。',
   'Unsupported image format.': '不支持的图片格式。',
 } as const;
 

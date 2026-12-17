@@ -61,3 +61,11 @@ test('image resolution scales the raster and JPEG quality changes the encoding',
   });
   assert.ok(highQuality.length > lowQuality.length);
 });
+
+test('TIFF uses LZW by default and can be saved uncompressed', async () => {
+  const compressed = await formulaRasterImage(latex, 'tiff');
+  const uncompressed = await formulaRasterImage(latex, 'tiff', { tiffLzw: false });
+  assert.ok(compressed.length < uncompressed.length);
+  assert.equal((await sharp(compressed).metadata()).format, 'tiff');
+  assert.equal((await sharp(uncompressed).metadata()).format, 'tiff');
+});

@@ -627,6 +627,10 @@ const russian = {
     'Сохранить как PNG, JPEG, TIFF или SVG. Качество JPEG и разрешение изображения задаются в настройках.',
   'JPEG image': 'Изображение JPEG',
   'TIFF image': 'Изображение TIFF',
+  'Compress TIFF with LZW': 'Сжимать TIFF с помощью LZW',
+  'Lossless compression; keeps TIFF smaller. Turn off to save uncompressed TIFF.':
+    'Сжатие без потерь; уменьшает размер TIFF. Отключите, чтобы сохранять TIFF без сжатия.',
+  'TIFF LZW compression must be on or off.': 'Сжатие TIFF LZW должно быть включено или отключено.',
   'Unsupported image format.': 'Неподдерживаемый формат изображения.',
 } as const satisfies Record<TranslationKey, string>;
 

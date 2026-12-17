@@ -19,9 +19,10 @@ test('Russian is an accepted interface language', () => {
 });
 
 test('image export settings are integers in their supported ranges', () => {
-  assert.deepEqual(validateSettingsUpdates({ jpegQuality: 95, imageDpi: 300 }), {
+  assert.deepEqual(validateSettingsUpdates({ jpegQuality: 95, imageDpi: 300, tiffLzw: true }), {
     jpegQuality: 95,
     imageDpi: 300,
+    tiffLzw: true,
   });
   for (const updates of [
     { jpegQuality: 0 },
@@ -32,6 +33,7 @@ test('image export settings are integers in their supported ranges', () => {
     { imageDpi: 601 },
     { imageDpi: 300.5 },
     { imageDpi: '300' },
+    { tiffLzw: 'yes' },
   ]) {
     assert.throws(() => validateSettingsUpdates(updates));
   }

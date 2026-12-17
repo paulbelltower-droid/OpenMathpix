@@ -1,4 +1,5 @@
 import type { LatexCopyStyle, OCRResult, OutputFormat } from './types';
+import { normalizeLatexFunctions } from './latex-functions';
 
 /** Markdown for a single recognized formula. */
 export function formulaMarkdown(latex: string): string {
@@ -9,7 +10,7 @@ export function formulaMarkdown(latex: string): string {
 export function latexFormulas(latex: string): string[] {
   const blocks = Array.from(latex.matchAll(/\$\$([\s\S]*?)\$\$/g), (match) => match[1].trim());
   const formulas = blocks.length ? blocks : [latex.trim()];
-  return formulas.filter(Boolean);
+  return formulas.map(normalizeLatexFunctions).filter(Boolean);
 }
 
 export const LATEX_COPY_STYLES: readonly LatexCopyStyle[] = [

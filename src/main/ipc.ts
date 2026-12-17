@@ -31,6 +31,8 @@ import { MFR_REVISION, MODEL_HOSTS } from '../services/mfr-model';
 import { MFR_TEST_IMAGE } from '../shared/mfr-test-image';
 import { SAMPLE_FORMULA_IMAGE } from '../shared/sample-formula';
 import { translate } from '../shared/i18n';
+import { formulaMarkdown } from '../shared/latex-copy';
+import { normalizeLatexFunctions } from '../shared/latex-functions';
 import { registerPopup, showPopup } from './popup';
 import { createOperationTracker } from './operations';
 
@@ -111,6 +113,17 @@ export function registerIpcHandlers(
           error: error instanceof Error ? error.message : 'Recognition failed',
         });
         throw error;
+      }
+
+      const normalizedLatex = normalizeLatexFunctions(result.latex);
+      if (normalizedLatex !== result.latex) {
+        result = {
+          ...result,
+          latex: normalizedLatex,
+          ...(result.kind === 'formula'
+            ? { markdown: formulaMarkdown(normalizedLatex), text: normalizedLatex }
+            : {}),
+        };
       }
 
       // Persistence is secondary: a disk/thumbnail error must not discard OCR output.
@@ -333,6 +346,7 @@ export function registerIpcHandlers(
         await formulaRasterImage(source, format, {
           dpi: settings.imageDpi,
           jpegQuality: settings.jpegQuality,
+          tiffLzw: settings.tiffLzw,
         }),
       );
     }

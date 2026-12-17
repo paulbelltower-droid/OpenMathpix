@@ -119,6 +119,12 @@ export function validateSettingsUpdates(input: unknown): Partial<AppSettings> {
         }
         updates.imageDpi = value;
         break;
+      case 'tiffLzw':
+        if (typeof value !== 'boolean') {
+          throw new Error('TIFF LZW compression must be on or off.');
+        }
+        updates.tiffLzw = value;
+        break;
       case 'launchAtLogin':
         if (typeof value !== 'boolean') throw new Error('Start at sign-in must be on or off.');
         updates.launchAtLogin = value;
